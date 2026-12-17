@@ -1,0 +1,62 @@
+{
+  "EDS-early": {
+    "pdf_name": "EDS-Harmonic.pdf",
+    "backup_name": "old.pdf",
+    "evidence_type": "unsigned_pdf_metadata",
+    "pdf_bytes": 358236,
+    "pdf_pages": 17,
+    "pdf_full_sha256": "106b3e1355dfb18684fe97b8ffaadaba668956e22c3561732b0d896496c4f9eb",
+    "pdf_creation_date_raw": "D:20261214135551-00'00'",
+    "build_output_excerpt": "note: Writing `EDS-Harmonic.pdf` (349.83984375 KiB)",
+    "pdf_creation_time_utc": "2026-12-14T13:55:51Z",
+    "pdf_creation_time_beijing": "2026-12-14T21:55:51+08:00",
+    "build_log_mtime_utc": "2026-12-14T13:55:59.906259Z",
+    "build_log_mtime_beijing": "2026-12-14T21:55:59.906259+08:00",
+    "library_created_at_utc": "2026-12-14T13:56:11.611933Z",
+    "library_created_at_beijing": "2026-12-14T21:56:11.611933+08:00",
+    "c2pa_data_sha256": null,
+    "action_created_utc": null,
+    "token_time_utc": null,
+    "token_time_beijing": null,
+    "token_serial": null,
+    "timestamp_sha256": null,
+    "credential_sha256": null,
+    "note": "The backup matches the byte count in the build log. The Library creation time applies to the named entry only. No signed timestamp was found for this backup. Its identity with the first downloadable copy has not been established."
+  },
+  "EDS": {
+    "pdf_name": "EDS-Harmonic.pdf",
+    "pdf_bytes": 668481,
+    "pdf_full_sha256": "dfcf3c647d6a9821648fad7985218d467ceb93245d2fa4ee9c3e72d7379fb906",
+    "c2pa_data_sha256": "8c67ccfb5c233964e036f07a3fdfe3b98632ae320bf57791daa68cb479f626e5",
+    "action_created_utc": "2026-12-15T15:43:32.226774Z",
+    "token_time_utc": "2026-12-15T15:43:33.080197+00:00",
+    "token_time_beijing": "2026-12-15T23:43:33.080197+08:00",
+    "token_serial": "0x3AAD5E9C5FAFE8C6",
+    "timestamp_sha256": "56034001001fd30d3818a5d70a6b5b9ca4ec02dc4a7fcd9f73e67bd319f46540",
+    "credential_sha256": "5dff31d36f4b6de1b765b1975e7ac1e8a2c676c617c5885e8071b597ad938a4f"
+  },
+  "ECDLP-early": {
+    "pdf_name": "ECDLP-Harmonic.pdf",
+    "pdf_bytes": 708753,
+    "pdf_full_sha256": "f38c9c0878e532fd7379e6540635f49606393830f029e94573f85eb551768be2",
+    "c2pa_data_sha256": "efb8fdef8b5f9a3dcb0c05b688a3e6e8f382ad5773fb8a70d822a977b06ac548",
+    "action_created_utc": "2026-12-15T16:06:38.132873Z",
+    "token_time_utc": "2026-12-15T16:06:38.722256+00:00",
+    "token_time_beijing": "2026-12-16T00:06:38.722256+08:00",
+    "token_serial": "0x9E2A9146E7F0BD22",
+    "timestamp_sha256": "b0b6b37d154f1ae7f1710c667a0360421c7b8c2e9fa32f3d67cfeea5ba9bb9c9",
+    "credential_sha256": "729b4b228841471ba8aadc0f6e45a8ccc927cea194709589fb2df183d85a4feb"
+  },
+  "ECDLP-later": {
+    "pdf_name": "ECDLP-Harmonic.pdf",
+    "pdf_bytes": 717268,
+    "pdf_full_sha256": "19d0d8b954f2872593bbebbdb8913e413ec9e60145c84754c61d8974f0b0fa48",
+    "c2pa_data_sha256": "60b08e5f894ee805c67dfcf6533d6723ac6ff65a879b417edf666b9420d2c5b5",
+    "action_created_utc": "2026-12-16T08:07:35.642249Z",
+    "token_time_utc": "2026-12-16T08:07:36.093949+00:00",
+    "token_time_beijing": "2026-12-16T16:07:36.093949+08:00",
+    "token_serial": "0x5ADD2FB63D6CF60F",
+    "timestamp_sha256": "23c46f8a4231cd61f0df39880c06ee2b7efec6249880a009f59b46c3371c7640",
+    "credential_sha256": "688381b58ac0b17af2e54563f6db68c5b66fce08d5b2d652a2466d693267c02f"
+  }
+}
