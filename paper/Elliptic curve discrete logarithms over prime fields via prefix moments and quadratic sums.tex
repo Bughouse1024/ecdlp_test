@@ -1,0 +1,3241 @@
+% Single-file source. Compile with pdfLaTeX until references stabilize.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=14pt,headsep=14pt]{geometry}
+\usepackage{microtype,booktabs}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{hidelinks,bookmarksnumbered=true,bookmarksopen=false,
+  pdftitle={Elliptic curve discrete logarithms over prime fields via prefix moments and quadratic sums},
+  pdfauthor={Niconico Bourbaki},
+  pdfsubject={Computational number theory},
+  pdfkeywords={elliptic nets, discrete logarithms, quadratic exponential sums, lattice reduction}}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.35em}
+\setlength{\parskip}{0pt plus 0.3pt}
+\setlength{\textfloatsep}{14pt plus 3pt minus 3pt}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.1}
+\renewcommand{\floatpagefraction}{.72}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Elliptic curve discrete logarithms over prime fields}
+\fancyhead[R]{\small Niconico Bourbaki}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+\allowdisplaybreaks[2]
+\clubpenalty=5000
+\widowpenalty=5000
+\displaywidowpenalty=4000
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\C}{\mathbb C}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\cv}{\operatorname{covol}}
+\newcommand{\bs}{B_{\rm q}}
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{corollaryA}{Corollary A.1}
+\newtheorem*{theoremB}{Theorem B}
+\newtheorem*{theoremC}{Theorem C}
+\newtheorem*{theoremF}{Theorem F}
+\newtheorem*{lemmaB}{Lemma B.1}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\sectionfast}[1]{%
+ \renewcommand{\thesection}{11A}\renewcommand{\theHsection}{11A}\section{#1}}
+\newcommand{\resumesections}{%
+ \setcounter{section}{11}\renewcommand{\thesection}{\arabic{section}}%
+ \renewcommand{\theHsection}{\arabic{section}}}
+
+\title{\LARGE\bfseries Elliptic curve discrete logarithms over prime fields\\[3pt]
+via prefix moments and quadratic sums}
+\author{Niconico Bourbaki}
+\date{December 16, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Given two points $P,Q$ on an elliptic curve over a prime field of
+characteristic $p>3$, we seek the least nonnegative integer $k$ with
+$[k]P=Q$, or a determination that no such integer exists. We present
+a deterministic classical algorithm with a worst-case bit bound of
+$2^{O(\sqrt{b\log_2(b+2)})}$, where $b=\lceil\log_2 p\rceil$.
+Neither the order of $P$ nor a factorization of the group order is
+required. When $P$ generates a proper subgroup, weights supported on
+different solutions can cancel. We use a doubling sequence of prefixes
+to isolate one solution and recover its integer index from two moments
+computed in a single truncated power series. Short relations between
+points determine the translation multipliers of the elliptic net.
+The resulting sums reduce to quadratic exponential sums over integer
+boxes. We give a bound uniform in the dimension using theta
+transformations and a one-parameter recurrence. A separate proof using
+only classical LLL reduction gives a deterministic $O_\varepsilon(r^\varepsilon)$
+bound for every fixed $\varepsilon>0$, where $r$ is the full group order.
+\end{abstract}
+
+\begingroup\small
+\noindent\textit{2020 Mathematics Subject Classification.} Primary 11Y16.
+Secondary 11G20, 11L03, 11T71.\par
+\noindent\textit{Keywords.} Elliptic nets, discrete logarithms, quadratic exponential sums,
+theta functions, lattice reduction.\par
+\endgroup
+
+\section*{Introduction and main results}
+\phantomsection\addcontentsline{toc}{section}{Introduction and main results}
+Let $p>3$ be prime. Let $E/\F_p$ be the smooth curve
+$y^2=x^3+Ax+B$ with identity $\OO$, and let $P,Q\in E(\F_p)$. Write
+\[
+ b=\lceil\log_2 p\rceil,\qquad r=\#E(\F_p),\qquad o=\ord(P).
+\]
+The input consists of $p$, the coefficients of the curve and the two
+points, all given in binary, with a separate symbol for $\OO$. The
+output is the least $k\ge0$ satisfying $[k]P=Q$, or a report that
+$Q\notin\langle P\rangle$. The Hasse bound gives $\log_2 r=b+O(1)$.
+The order $o$ can be much smaller than $r$.
+
+\begin{theoremA}[Uniform subexponential bound]\phantomsection\label{stmt:theoremA}
+There is a deterministic classical algorithm for this problem whose
+worst-case bit complexity satisfies
+\[
+                  T_{\rm bit}(b)\le 2^{O(\sqrt{b\log_2(b+2)})}.       \tag{1}\label{eq:1}
+\]
+The input need not include $r$, $o$ or a factorization of either.
+\end{theoremA}
+
+\begin{corollaryA}[Prime group order]\phantomsection\label{stmt:corollaryA}
+If $r=\#E(\F_p)$ is prime and $P\ne\OO$, every $Q\in E(\F_p)$ has a
+unique representation $Q=[k]P$ with $0\le k<r$. The integer $k$ can
+be computed deterministically within the bit bound \eqref{eq:1}.
+\end{corollaryA}
+\begin{proof}
+By Lagrange's theorem, $o=r$. Thus $P$ generates the group, and
+{\hyperref[stmt:theoremA]{Theorem~A}} applies.
+\end{proof}
+
+\begin{theoremB}[Fixed exponents with LLL reduction]\phantomsection\label{stmt:theoremB}
+For each fixed $\varepsilon>0$ there is a deterministic algorithm
+$\mathcal A_\varepsilon$ for the same problem with bit complexity
+\[
+ T_{\mathcal A_\varepsilon}(r)=O_\varepsilon(r^\varepsilon).
+\]
+Its only lattice reduction algorithm is classical Lenstra--Lenstra--Lov\'asz
+\textup{(LLL)} reduction.
+\end{theoremB}
+
+The distinction between the two statements concerns uniformity and
+the choice of reduction algorithm. For {\hyperref[stmt:theoremA]{Theorem~A}} the dimension grows
+with $b$ and we use Hermite--Korkine--Zolotarev (HKZ) reduction.
+For the basic choice
+$m=\max\{30,\lceil\sqrt{b/\log_2(b+2)}\rceil\}$, \hyperlink{section.11}{Section~11} gives
+\[
+ \log_2 T_{\rm bit}(b)\le (20+o(1))\sqrt{b\log_2(b+2)} .
+\]
+The constant is an upper bound for that choice of parameters. For
+{\hyperref[stmt:theoremB]{Theorem~B}} the dimension bound is fixed before the input is read.
+\hyperlink{section.11}{Section~11} makes the dependence on $\varepsilon$ explicit in terms
+of the absolute constants in the bit estimates.
+
+\subsection*{Why two moments suffice}
+Suppose $Q\in\langle P\rangle$ and $Q\ne\OO$. A weight supported on
+the indices $n$ with $[n]P=Q$ can have $r/o$ nonzero terms in
+$[0,r)$. Even proving that each such term is nonzero gives no control
+over their sum in $\F_p$. In the example of \hyperlink{section.12}{Section~12} over $\F_7$,
+the two nonzero terms have values $3$ and $4$.
+
+The spacing of the solutions resolves this difficulty. The first
+doubling prefix that contains the least solution $k$ ends before $k+o$.
+Its zeroth moment is nonzero, and dividing its first moment by its
+zeroth moment gives $k$ modulo $p$. The part just added to the prefix
+has length less than $p$, so that residue determines $k$ even when
+$k\ge p$. If $o=r$ is known, one can instead use the whole interval
+and test at most two representatives. The remaining problem is to
+evaluate the two moments without iterating over the prefix.
+
+\subsection*{The reduction and its analytic input}
+The point $[n]P-Q$ has several representations in the integer lattice
+indexing an elliptic net. The net values at two representations need
+not agree. A table of short relations between consecutive powers of
+the digit radix provides the required translation multipliers. The
+proof of {\hyperref[stmt:proposition]{Proposition~1}} uses a telescoping identity off the solution
+set and a separate evaluation on it. The argument allows intermediate
+net values to vanish.
+
+A deformation to a neighborhood of a nodal cubic expresses each
+net value as a theta series times a product of units. The exponents
+are integer-valued quadratic polynomials in the digits. After clearing
+denominators, a weight $(1+t^M)^n$ places the two moments in disjoint
+coefficient ranges. Finite Fourier inversion over auxiliary fields
+then reduces exact reconstruction to absolute approximation of
+quadratic exponential sums over integer boxes.
+
+{\hyperref[stmt:theoremC]{Theorem~C}} in \hyperlink{section.9}{Section~9} gives the required cost bound for a box of
+variable dimension. A single complex parameter records the effect of
+smoothing in all continuous coordinates. This permits a recurrence for
+the moments at each terminal lattice point. {\hyperref[stmt:theoremF]{Theorem~F}} gives an
+alternative evaluation of that recurrence in polynomial space at one
+point. The global time bounds do not require this space refinement.
+\hyperlink{appendix.B}{Appendix~B} gives a separate summation argument for {\hyperref[stmt:theoremB]{Theorem~B}}.
+
+\subsection*{Related work and scope}
+Lauter and Stange~\cite{ref1} relate elliptic divisibility sequences
+to the elliptic curve discrete logarithm problem. We use Stange's net
+polynomials~\cite{ref2} and the translation laws of Akbary, Bleaney and
+Yazdani~\cite{ref13}. Sections~2 and~3 derive the required identities in
+our normalization and explain how to evaluate the relevant multipliers
+without knowing discrete logarithms of the points in the table.
+
+Recent approaches to elliptic curve discrete logarithms include the
+randomized methods of Kaarelson~\cite{kaar} and Akshima et al.~\cite{ak},
+the deterministic reduction of Liu, Zhang and Ren~\cite{liu}, and
+Sulmone's treatment of arbitrary cofactors~\cite{sul}. The counting
+hypotheses in these reductions are discussed in the cited works.
+Our proof uses neither point decomposition nor a Boolean tensor
+contraction algorithm.
+
+Zhang's work on multiplicative groups of finite fields~\cite{ref5}
+motivated the use of digit expansions, auxiliary primes and Gaussian
+smoothing here. The closest comparison is Zhang's contemporaneous
+work on elliptic curves~\cite{zlean,zec}. It also connects weights
+from elliptic nets with theta functions and lattice Gaussian sums.
+Zhang describes both a weighted prefix search and a different
+construction using spheres of digit vectors. The latter gives a
+stated bound of $L_q[1/2,\sqrt{12}]$ over general finite fields, where
+\[
+ L_q[1/2,c]=\exp\!\big((c+o(1))\sqrt{\ln q\,\ln\ln q}\big).
+\]
+The bound in \hyperlink{section.11}{Section~11} is $L_p[1/2,20]$ with this convention.
+The scope here is restricted to prime fields of characteristic
+greater than three. The features of the present argument are the
+short-relation correction of the kernel, the joint extraction of the
+two prefix moments, and the dimension-dependent estimate for
+rectangular sums in {\hyperref[stmt:theoremC]{Theorem~C}}. We make no priority claim for the
+$L[1/2]$ time scale or for the use of elliptic nets in this problem.
+
+\paragraph{Computational model.}
+We count bit operations, charging for the lengths of operands and
+the precision of intermediate quantities. Arithmetic on an arbitrary
+field element, integer or complex number does not have unit cost.
+The analysis counts arithmetic and data handling in the usual bit
+model with indexed storage. It makes no claim about a single-tape
+simulation. All time bounds are worst-case bounds unless specified
+otherwise. The local checks in \hyperlink{section.12}{Section~12} do not constitute a timing
+study.
+
+\paragraph{Guide to the proofs.}
+The proofs of Theorems~A and~B share the reduction in Sections~1--8.
+For {\hyperref[stmt:theoremA]{Theorem~A}}, continue through \hyperlink{section.9}{Section~9}, omitting the optional
+space bound in \hyperlink{subsection.9.15}{Section~9.15}. For {\hyperref[stmt:theoremB]{Theorem~B}}, use \hyperlink{appendix.B}{Appendix~B} in place of
+Sections~9.1--9.15 and resume at \hyperlink{subsection.9.16}{Section~9.16}. Both proofs conclude in
+\hyperlink{section.11}{Section~11}.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lr@{}}
+\toprule
+Section & Argument & Page\\
+\midrule
+1--3 & Prefix moments, translation laws and support of the kernel & \pageref{stage:alg}\\
+4--5 & The formal path and the two coefficient ranges & \pageref{stage:path}\\
+6--7 & Harmonic expansions, truncation and digit boxes & \pageref{stage:sq}\\
+8 & Auxiliary primes and finite Fourier inversion & \pageref{stage:crt}\\
+9.1--9.7 & {\hyperref[stmt:theoremC]{Theorem~C}}, theta transformations and the recurrence & \pageref{stage:sum}\\
+9.8--9.14 & Lattice reduction, truncation, enumeration and precision & \pageref{stage:grid}\\
+9.15 & {\hyperref[stmt:theoremF]{Theorem~F}} and the space bound at a terminal point & \pageref{stage:space}\\
+9.16 & Rounding, integer reconstruction and verification & \pageref{stage:round}\\
+10--11 & Bit complexity and proofs of Theorems~A and~B & \pageref{stage:cost}\\
+11A & Fast arithmetic and examples of fixed exponents & \pageref{stage:fast}\\
+12 & Algebraic and numerical checks & \pageref{stage:test}\\
+A & Integrality via nodal parameters & \pageref{stage:appA}\\
+B & An independent bound for box sums using LLL & \pageref{stage:appB}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\section{Recovering a discrete logarithm from two moments}\label{stage:alg}
+
+Write $o=\ord(P)$. If $Q=\OO$, return $0$. If $P=\OO$ or any of the first four positive multiples of $P$ equals $\OO$, test the at most four elements of $\langle P\rangle$ directly. Direct enumeration also suffices for $p\le5$. Henceforth suppose that $p\ge7$, $o\ge5$ and $Q\ne\OO$. Compute $r=\#E(\F_p)$ by Schoof's algorithm~\cite{ref10}. The Hasse bound gives
+\[
+ o\le r\le(\sqrt p+1)^2<2p.
+\]
+Thus if $p\mid r$, then $r=p$. We treat this case separately in \hyperlink{subsection.1.3}{Section~1.3}.
+
+\subsection{Motivation from elliptic divisibility sequences}
+
+Consider first the setting of elliptic divisibility sequences (EDS)~\cite{ref1} in which $o=r$ is prime and $\gcd(r,p(p-1))=1$. The coprimality condition pertains only to the normalization in this example. {\hyperref[stmt:corollaryA]{Corollary~A.1}} does not require it. Let $\psi_n$ be the division polynomials, with the sign convention of \hyperlink{section.2}{Section~2}. To illustrate the role of the weights, suppose that a normalization $f$ satisfies $f([n]P)=f(P)^{n^2}\psi_n(P)$ and that a kernel with auxiliary point $H=P$ satisfies
+\[
+ K([n]P-Q)=C_*{\bf1}_{n=k}\quad(0\le n<r),\qquad
+ C_*=r f(2P) f(P)^{2d-2}\ne0 .
+\]
+Here $k$ is the unique solution in $[0,r)$ and $d$ is the length of the signed expansion of $r$ in \hyperlink{section.3}{Section~3}. Weighting the kernel by $f(P)^{-n^2}$ and summing gives $C_* f(P)^{-k^2}$, from which multiplication by $f(Q)/C_*$ recovers $\psi_k(P)$. This is the EDS association problem. For the logarithm itself, the weights $1$ and $n$ give
+\[
+ \begin{aligned}
+ M_0'&=\sum_{n<r}K([n]P-Q),&
+ M_1'&=\sum_{n<r}nK([n]P-Q),&
+ M_1'/M_0'&=k\bmod p .
+ \end{aligned}                                                \tag{2}\label{eq:2}
+\]
+Here and below, indices in prefix sums start at zero. Let $z\in[0,p)$ denote the integer representative of the ratio. Of $z$ and $z+p$, retain those below $r$ and test their multiples of $P$. Exactly one passes. \hyperlink{section.4}{Section~4} shows how to incorporate the first moment into the same formal sum without increasing the truncation order or the dimension.
+
+Equation~\eqref{eq:2} requires access to the kernel inside the weighted sum. An isolated value $\psi_k(P)$ does not supply the two moments. The construction below derives a suitable kernel directly, independently of the illustrative normalization.
+
+\paragraph{Two obstructions.}
+If $Q\in\langle P\rangle$, there are exactly $r/o$ solutions in $[0,r)$. When $o<r$, the nonzero contributions at these solutions may cancel. Moreover, when $\gcd(o,p-1)>1$, the inverse of $o^2$ modulo $p-1$ that one would use to normalize the net values does not exist. The construction in Sections~2 and~3 allows different nonzero values at distinct solutions. We take a ratio only on an interval where uniqueness is guaranteed.
+
+\subsection{The first prefix containing a solution}
+
+Suppose first that $Q\in\langle P\rangle$. Let $k$ be the least nonnegative integer with $[k]P=Q$, so that $1\le k<o$. Suppose that we can compute sums of field elements $K_n$ satisfying, at the input points,
+\[
+ K_n\ne0\quad\Longleftrightarrow\quad[n]P=Q .
+\]
+The nonzero values need not be equal. Define the moments in $\F_p$ by
+\[
+ S_0(u)=\sum_{0\le n<u}K_n,\qquad S_1(u)=\sum_{0\le n<u}nK_n .
+\]
+
+\begin{lemma}[Uniqueness under prefix doubling]\label{stmt:lemma1}
+Start with $a=1$. Put $u=\min(2a,r)$ and compute $S_0(u),S_1(u)$. If $S_0(u)=0$ and $u<r$, set $a=u$ and repeat. The first prefix with $S_0(u)\ne0$ contains exactly one solution, and
+\[
+ k=a+[S_1(u)/S_0(u)-a]_p,                                   \tag{2a}\label{eq:2a}
+\]
+where $[x]_p$ denotes the least nonnegative integer representative of $x\in\F_p$. At most $\lceil\log_2 r\rceil$ prefixes are needed.
+\end{lemma}
+
+\begin{proof}
+Consider the first iteration with $u>k$. All earlier prefixes contain no solution, so their zeroth moments vanish. At this iteration,
+\[
+ a\le k<u\le2a\le2k<k+o.
+\]
+Thus $k$ is the only solution in the prefix. Consequently $S_0(u)=K_k\ne0$ and $S_1(u)=kK_k$. Since
+\[
+ 0\le k-a<u-a\le\min(a,r-a)\le r/2<p,
+\]
+the residue of $k-a$ determines it as an integer, proving \eqref{eq:2a}. Doubling reaches $r$ within the stated number of iterations.
+\end{proof}
+
+\paragraph{Inputs with no solution.}
+Check both $a\le k<u$ and $[k]P=Q$ before returning a candidate. Report that no solution exists if either check fails, if $u=r$ is reached with zero zeroth moment, or if any constant required to be nonzero in preprocessing vanishes. None of these failures can occur on a solvable input. On an unsolvable input we do not need a support assertion for the formal kernel. It suffices that all operations be defined, the computation have a uniform time bound, and every integer output pass the group equality test.
+
+\paragraph{Known point order.}
+If $o$ is known, construct the kernel with $r$ as before and take $u=o$ directly. In particular, in {\hyperref[stmt:corollaryA]{Corollary~A.1}} computing $r$ gives $o=r$. For inputs that reach the prefix computation, a single evaluation of $S_0(r),S_1(r)$ on $[0,r)$ suffices. Since $r<2p$, at most two candidates need to be tested as after \eqref{eq:2}. The case $r=p$ is handled in \hyperlink{subsection.1.3}{Section~1.3}.
+
+\paragraph{Order of computation.}
+After counting points and handling the special cases, form the point table and short relations of \hyperlink{section.3}{Section~3}. Apply the criterion of \hyperlink{section.11}{Section~11} to decide whether to enumerate directly. For the remaining inputs compute the translation constants as in \hyperlink{section.5}{Section~5}. In each iteration only the digit boxes for the prefix change. Compute the moments in \eqref{eq:14} by the methods of Sections~4--9, then apply {\hyperref[stmt:lemma1]{Lemma~1}} to return the answer or enlarge the prefix.
+
+\subsection{Logarithmic differentials when the group order equals the characteristic}
+
+When $r=p$, the factor $r$ in \hyperlink{section.3}{Section~3} vanishes in the field. We handle this case separately using Semaev's method of logarithmic differentials~\cite{ref12}. Every $P\ne\OO$ generates the group.
+
+For $R\in E(\F_p)$, choose a rational function $f_R$ with
+\[
+ \operatorname{div}f_R=p(R)-p(\OO).
+\]
+We give a construction below. Since every local order is divisible by $p$, the differential $df_R/f_R$ has no poles. The space of regular differentials on $E$ is spanned by $\omega=dx/(2y)$, so $df_R/f_R=\ell(R)\omega$ for some $\ell(R)\in\F_p$. Take $f_\OO=1$.
+
+\paragraph{Additivity and nondegeneracy.}
+Let $g_{R,S}$ be the function of the chord or tangent through $R,S$ divided by that of the vertical line through $R+S$. Use the vertical line alone if $R+S=\OO$ and both points are finite, and take $g_{R,S}=1$ if either point is $\OO$. Its divisor is $(R)+(S)-(R+S)-(\OO)$. Thus $f_R f_S/f_{R+S}$ and $g_{R,S}^p$ differ by a constant factor. Taking logarithmic differentials gives $\ell(R+S)=\ell(R)+\ell(S)$.
+
+Put $K=\F_p(E)$. Computing $[K:\F_p(x^p)]$ along two towers and using $[K:\F_p(x)]=[K^p:\F_p(x^p)]=2$ gives $[K:K^p]=p$. The kernel of differentiation is a subfield containing $K^p$. It is proper because $dx\ne0$, so it equals $K^p$. If $\ell(R)=0$, then $f_R$ is a $p$th power, and $(R)-(\OO)$ is principal. For $R\ne\OO$ this would give a degree-one map to the projective line, contradicting the genus of $E$. In particular $\ell(P)\ne0$.
+
+\paragraph{Evaluation at infinity.}
+Use a double-and-add chain to construct functions with
+$\operatorname{div}f_{j,R}=j(R)-([j]R)-(j-1)(\OO)$. Starting with $f_{1,R}=1$, use
+\[
+ f_{a+b,R}=f_{a,R} f_{b,R} g_{[a]R,[b]R}.
+\]
+For the local parameter $z=-x/y$, we have $x=z^{-2}+O(z^2)$, $y=-z^{-3}+O(z)$, and $\omega=(1+O(z))\,dz$. Write each function as $cz^v(1+\eta z+O(z^2))$. Under multiplication the coefficients $\eta$ add. A chord or tangent of slope $s$ contributes $\eta=s$, and a vertical line contributes zero. Hence it suffices to track this one coefficient. For $R\ne\OO$, at $j=p$ we have $v=-p$, so the constant coefficient of the logarithmic differential gives $\ell(R)=\eta$. The answer $[\ell(Q)/\ell(P)]_p$ costs $\poly(b)$ bit operations.
+
+\section{Translation in elliptic nets}\label{sec:net-translation}
+
+For the rest of the construction assume $p\nmid r$. On a solvable input the nonzero points $U_1=P,U_2,\ldots,U_s$ used below all belong to $\langle P\rangle$, and no two are equal or negatives of each other. For division polynomials on a short Weierstrass model, use $\psi_0=0$, $\psi_1=1$, $\psi_2=2y$, and $\psi_{-j}=-\psi_j$. Let $F_v=\Psi_v$ be the elliptic net function of \cite[Definition~3.1]{ref2}, with $x=\wp(w)$ and $y=-\wp'(w)/2$ to agree with the sign of $\psi_2$. Write
+\[
+ \alpha_i(v)=2v_i^2-v_i\sum_l v_l,\quad \beta_{ij}(v)=v_iv_j,\quad
+ h(v)=\sum_i\alpha_i(v)+\sum_{i<j}\beta_{ij}(v).
+\]
+Define $\pi_U(v)=\sum_i[v_i]U_i$ and $\Lambda=\ker\pi_U$. For the proof only, write $U_i=[u_i]P$ with $u_1=1$. Put $\ell_v=\sum_i u_iv_i$, $W(n)=\psi_n(P)$, and
+\[
+ D(v)=\prod_i W(u_i)^{\alpha_i(v)}
+       \prod_{i<j}W(u_i+u_j)^{\beta_{ij}(v)}.
+\]
+The choice of representatives ensures $D(v)\ne0$. At the input points,
+\[
+ F_v=W(\ell_v)/D(v).                                          \tag{3}\label{eq:3}
+\]
+Indeed, over $\C$ substitute the multiples $u_i w$ into the sigma quotient of \hyperlink{section.3}{Section~3}. The powers of $\sigma(w)$ cancel by
+\[
+ \sum_i\alpha_i(v)u_i^2+\sum_{i<j}\beta_{ij}(v)(u_i+u_j)^2=\ell_v^2 .
+\]
+Clear denominators and specialize as in \hyperlink{section.3}{Section~3}. In particular, $F_v=0$ if and only if $v\in\Lambda$. The algorithm computes neither the integers $u_i$ nor a basis of $\Lambda$.
+
+\paragraph{Relation to the translation law of Akbary, Bleaney and Yazdani.}
+The translation law for elliptic nets, the bimultiplicativity of $\chi$ and its symmetry on $\Lambda\times\Lambda$ are due to Akbary, Bleaney and Yazdani~\cite[Theorem~1.12]{ref13}. Their $\xi$ corresponds to our $c$. Their Corollary~4.4 gives $c(z\lambda)=c(\lambda)^{z^2}$, and their equation~(1.12) combines several relations. Here the zero set is the subgroup $\Lambda$, and $\Z^s/\Lambda\simeq\langle P\rangle$, so the index $[\Z^s:\Lambda]=o\ge5$ satisfies their lower bound of four.
+
+We derive the needed special case directly from \eqref{eq:3} to identify the constants computable from the input. Sections~3 and~5 use short relations to precompute the multipliers in the kernel of {\hyperref[stmt:proposition]{Proposition~1}}. {\hyperref[stmt:lemma1]{Lemma~1}} then recovers the integer index from prefix moments.
+
+\subsection{Translation in one dimension}
+
+Recall that $o=\ord(P)\ge5$. For $o\nmid n$, put $g_n=W(n+o)/W(n)$. Specializing the difference formula for $\wp$ gives
+\[
+ W(n+t)W(n-t)=W(n)^2 W(t)^2\big(x([t]P)-x([n]P)\big)
+\]
+whenever $n,t$ are both nonzero modulo $o$. If $n\pm t$ are also nonzero modulo $o$, replace $n$ by $n+o$ and take the ratio of the two identities to obtain $g_{n+t}g_{n-t}=g_n^2$. There are unique $A_0,B_0'\in\F_p^\times$ such that $g_n=A_0(B_0')^n$ for $n=1,2$. Taking $t=1$ extends this formula to $1,\ldots,o-1$.
+
+To pass the zero at $o$, take $n=o-1$ and $t=2,3$ in turn to obtain the values at $o+1,o+2$. In the other direction, take $n=1$ and $t=2,3$ to obtain the values at $-1,-2$. The assumption $o\ge5$ keeps all required ratios defined. Repeating the argument on each translated interval gives $g_n=A_0(B_0')^n$ for all $o\nmid n$. Oddness of $W$ yields $g_{-n-o}=1/g_n$, whence $(B_0')^o=A_0^2$. Induction in both directions gives
+\[
+ W(n+zo)=A_0^{z^2}(B_0')^{zn}W(n),\qquad z,n\in\Z .
+\]
+When $o\mid n$, both sides vanish.
+
+\subsection{Translation along a relation}
+
+\begin{lemma}[Translation multipliers]\label{stmt:lemma2}
+For $\lambda\in\Lambda$, put $a_\lambda=\ell_\lambda/o$ and define
+\[
+ c(\lambda)=A_0^{a_\lambda^2}/D(\lambda),\qquad
+ \chi(\lambda,v)=(B_0')^{a_\lambda\ell_v}
+      \frac{D(\lambda)D(v)}{D(\lambda+v)}.
+\]
+Then for every $v\in\Z^s$,
+\[
+ F_{v+\lambda}=c(\lambda)\chi(\lambda,v)F_v .                  \tag{4}\label{eq:4}
+\]
+The function $\chi$ is multiplicative in each additive argument. For $\lambda,\mu\in\Lambda$ and $z\in\Z$,
+\[
+ \begin{split}
+ c(z\lambda)&=c(\lambda)^{z^2},\\
+ c(\lambda+\mu)&=c(\lambda)c(\mu)\chi(\lambda,\mu),\\
+ \chi(\lambda,\mu)&=\chi(\mu,\lambda).
+ \end{split}                                                   \tag{4a}\label{eq:4a}
+\]
+In particular $c(0)=1$ and $\chi(\lambda,\lambda)=c(\lambda)^2$. These formulas allow dependent relations and negative coefficients.
+\end{lemma}
+
+\begin{proof}
+Substituting the one-dimensional translation formula into \eqref{eq:3} gives \eqref{eq:4}. Each exponent of a fixed base in $D$ is a homogeneous quadratic form, so the exponents in the quotient $D(\lambda)D(v)/D(\lambda+v)$ are bilinear. This proves bimultiplicativity. Substitution of $(B_0')^o=A_0^2$ into the definitions now gives \eqref{eq:4a} and the diagonal identity.
+\end{proof}
+
+\paragraph{Determining the multipliers from a few values.}
+Let $e=e_1$. For $\lambda\in\Lambda$, define the ratio
+\[
+ R_\lambda(v)=F_{\lambda+v}/F_v
+ \qquad\text{only for }v\notin\Lambda .
+\]
+Then $\lambda+v\notin\Lambda$ as well, so both numerator and denominator are nonzero. For $v\in\Lambda$ one may still apply \eqref{eq:4} directly. Because $U_i\ne\OO$ and $[2]P\ne\OO$, the choices $v=e_i,2e$ are admissible. By \eqref{eq:4} and bimultiplicativity,
+\[
+ c(\lambda)=\frac{R_\lambda(e)^2}{R_\lambda(2e)},\qquad
+ \chi(\lambda,e_i)=R_\lambda(e_i)/c(\lambda).                  \tag{4b}\label{eq:4b}
+\]
+In particular the multipliers used in the computation are independent of the representatives $u_i$ chosen in the proof. \hyperlink{section.5}{Section~5} evaluates \eqref{eq:4b} using only net values in short directions.
+
+\section{A kernel supported on the solution set}\label{sec:kernel}
+
+\subsection{Two digit expansions}
+
+Take an integer $m\ge30$ for the basic version or $m\ge20$ for the fast version. Let $L$ be the smallest odd integer strictly larger than $r^{1/m}$. Expand the full group order as $r=\sum_{j<d}a_j L^j$. Starting with $r_0=r$, take $c=r_j\bmod L$ in $[0,L)$. Set $a_j=c-L$ if $c$ is positive and even, and $a_j=c$ otherwise. Set $r_{j+1}=(r_j-a_j)/L$ and stop at zero. Each nonzero digit is odd and satisfies $|a_j|<L$. Since $r_j\le\lceil r/L^j\rceil$, we have $d\le m+1$. All prefixes use the same $a_j$.
+
+For the current endpoint $0<u\le r$, use the ordinary nonnegative expansion $u=\sum_{i<m}\rho_i L^i$. Write $n=\sum_{i<m}n_i L^i$. For each $\rho_h>0$, form the box
+\[
+ n_i=\rho_i\ (i>h),\qquad 0\le n_h<\rho_h,\qquad 0\le n_i<L\ (i<h).
+\]
+The most significant differing digit is unique, so these boxes partition $0\le n<u$. For instance, $r=23$ and $L=3$ give $a=(-1,-1,0,1)$. Even when $u=r$, the partition uses $23=(212)_3$.
+
+\subsection{Representatives at the input points}
+
+To represent $T_j=[L^j]([n]P-Q)$, tabulate
+\[
+ [L^{i+j}]P,\quad [L^j]Q,\qquad 0\le i<m,\quad 0\le j<d .
+\]
+Discard $\OO$ and identify points that agree up to sign, keeping $U_1=P$. The powers of $L$ applied to $P$ yield at most $m+d-1$ distinct entries, so the number of representatives satisfies $s\le m+2d-1\le3m+1$. Let $\iota(R)$ be the signed coordinate vector representing $R$, with $\iota(\OO)=0$ and positive sign for points of order two. Set
+\[
+ \begin{aligned}
+ v_j&=\sum_{i<m}n_i\iota([L^{i+j}]P)-\iota([L^j]Q),\\
+ w_0&=e,\qquad w_{j+1}=w_j+a_jv_j .
+ \end{aligned}
+\]
+Then $\|v_j\|_\infty\le V=mL+1$ and $\|w_j\|_\infty\le1+dLV$. These are affine functions of the digits, with no further reduction modulo the group order. Write $W_j=\pi_U(w_j)$, using subscripts to distinguish the points from the sequence $W(n)$. Since $\pi_U(v_j)=T_j$ and $[r]T_0=\OO$,
+\[
+ W_0=W_d=P .
+\]
+The equality holds at the level of points. In general $w_d\ne w_0$, and the corresponding net values may differ.
+
+\subsection{Short relations and their multipliers}
+
+For $0\le j<d-1$ we have $T_{j+1}=[L]T_j$, so $\delta_j=v_{j+1}-Lv_j\in\Lambda$. Retain every adjacent pair $(R,[L]R)$ in the \emph{original table before identification}, where $R=[L^{i+j}]P$ or $R=[L^j]Q$. The table of representatives serves only to look up $\iota$. Form a short relation for each pair by setting
+\[
+ \lambda(R)=\iota([L]R)-L\iota(R).
+\]
+If $R=\OO$, then $\lambda(R)=0$ and $c(0)=\chi(0,v)=1$. If $R\ne\OO$ and $[L]R=\OO$, retain the nonzero relation $\lambda(R)=-L\iota(R)$. Both cases use $\iota(\OO)=0$.
+
+Each relation involves at most two representatives and satisfies $\|\lambda(R)\|_\infty\le L+1$. The positive sign convention for points of order two still applies. We never need to assume $\iota(-R)=-\iota(R)$. Subtraction entry by entry in the original table gives the identity of integer vectors
+\[
+ \delta_j=\sum_{i<m}n_i\lambda([L^{i+j}]P)-\lambda([L^j]Q).
+\]
+
+\paragraph{Combining the relations.}
+List the short relations as $\lambda_\nu$ and write $\delta_j=\sum_\nu b_\nu\lambda_\nu$, where the $b_\nu$ are integral affine functions of the digits. Precompute $c(\lambda_\nu)$ and $\chi(\lambda_\nu,e_i)$ from \eqref{eq:4b}. If a net value required to be nonzero vanishes at the input, terminate as in \hyperlink{subsection.1.2}{Section~1.2}. Iteration of \eqref{eq:4a} gives the factorization of \cite[equation~(1.12)]{ref13},
+\[
+ \begin{split}
+ c(\delta_j)&=\prod_\nu c(\lambda_\nu)^{b_\nu^2}
+   \prod_{\nu<\mu}\chi(\lambda_\nu,\lambda_\mu)^{b_\nu b_\mu},\\
+ \chi(\delta_j,Lv_j)&=\prod_{\nu,i}
+   \chi(\lambda_\nu,e_i)^{b_\nu L(v_j)_i}.
+ \end{split}
+\]
+Compute $\chi(\lambda_\nu,\lambda_\mu)$ by expanding the second argument in the coordinate basis. This does not require a test of independence. It follows that
+\[
+ \gamma_j=c(\delta_j)\chi(\delta_j,Lv_j),\qquad
+ F_{v_{j+1}}=\gamma_j F_{Lv_j}.                                \tag{4c}\label{eq:4c}
+\]
+Each $\gamma_j$ is a product of fixed nonzero bases raised to integer-valued quadratic polynomials. No new summation index is needed. The identity avoids division by $F_{Lv_j}$, which may vanish.
+
+The net values in \eqref{eq:4b} involve only short directions such as $\lambda_\nu+e_i$ and $\lambda_\nu+2e$. \hyperlink{section.5}{Section~5} computes them by local expansions in at most three points, without any discrete logarithm as input. The bases in each $\gamma_j$ retain their input values throughout the deformation.
+
+\subsection{The kernel and two net identities}
+
+For each $n$, define the kernel at the input points by
+\[
+ K_n=\sum_{j=0}^{d-1} F_{w_j+w_{j+1}}\mathcal D_{a_j}(v_j)
+  \prod_{\substack{0\le h\le d\\h\ne j,j+1}} F_{w_h}^2
+  \prod_{i<j}\big(\gamma_i\mathcal D_L(v_i)\big).                \tag{5}\label{eq:5}
+\]
+Empty products equal $1$, and summands with $a_j=0$ are omitted. For the multiplication quotients in \eqref{eq:5}, write $x_1=x(P)$ and regard $x_1$ as a variable in universal coordinates. For any $v$ and any nonzero odd $a$, put
+\begin{align}
+ \mathcal X_v&=x_1F_v^2-F_{v+e}F_{v-e},\nonumber\\
+ \mathcal D_a(v)&=\sum_{\ell=0}^{(a^2-1)/2}
+       ([x^\ell]\psi_a)\mathcal X_v^\ell F_v^{a^2-1-2\ell}.    \tag{6}\label{eq:6}
+\end{align}
+Set $\mathcal D_0(v)=0$. For odd $a$, the division polynomial $\psi_a$ involves only $x,A,B$. These definitions remain meaningful at $F_v=0$.
+
+\begin{lemma}[Net identities]\label{stmt:lemma3}
+For all directions $z,v$, we have the identities
+\[
+ \mathcal X_z F_v^2-\mathcal X_v F_z^2=F_{v+z}F_{v-z},
+ \qquad F_v\mathcal D_a(v)=F_{av}                               \tag{6a}\label{eq:6a}
+\]
+in the universal localized ring defined below. At the original points of a solvable input, if $V'=\pi_U(v)\ne\OO$, then $\mathcal X_v=x(V')F_v^2$. If $v\in\Lambda$, then
+\[
+ \mathcal X_v=c(v)^2,\qquad \mathcal D_a(v)=a\,c(v)^{a^2-1}.   \tag{6b}\label{eq:6b}
+\]
+In particular, $\mathcal D_a(0)=a$. The second identity in \eqref{eq:6b} includes $a=0$, when its right-hand side vanishes.
+\end{lemma}
+
+\begin{proposition}[Support of the kernel]\label{stmt:proposition}
+Suppose $p\ge7$, $p\nmid r$, $o\ge5$ and $Q\in\langle P\rangle\setminus\{\OO\}$. If $[n]P\ne Q$, then $K_n=0$. If $[n]P=Q$, then
+\[
+ K_n=\frac{rF_{2e}}{c(v_0)}\prod_{h=0}^{d}F_{w_h}^2\ne0.         \tag{6c}\label{eq:6c}
+\]
+Thus the support on $[0,r)$ consists of all $r/o$ solutions. On the first prefix containing a solution in {\hyperref[stmt:lemma1]{Lemma~1}}, the support is a singleton.
+\end{proposition}
+
+\subsection{Clearing denominators in the universal ring}
+
+Put $\mathcal A=\Z[1/6,A,B,x_1,\ldots,x_s]$, $\Delta_x=\prod_{i<j}(x_i-x_j)$ and
+\[
+ \mathcal B=\mathcal A[y_1,\ldots,y_s]/(y_i^2-x_i^3-Ax_i-B)_{1\le i\le s}.
+\]
+The defining equations are monic in their respective variables $y_i$. Thus $\mathcal B$ is free over $\mathcal A$ with basis $y_S=\prod_{i\in S}y_i$, indexed by subsets $S$ of $\{1,\ldots,s\}$. It remains torsion-free over $\Z$ after inverting $\Delta_x$. The ring inclusion in \cite[Theorem~4.4]{ref2} gives $\Psi_v\in\mathcal B[\Delta_x^{-1}]$ on the short Weierstrass model, with the sign convention of \hyperlink{section.2}{Section~2}. We do not require $\Psi_v$ to be nonzero on every special fiber. \hyperlink{appendix.A}{Appendix~A} gives an alternative argument independent of this ring inclusion.
+
+\paragraph{Denominator bound.}
+We claim that $\Delta_x^{J^2}\Psi_v\in\mathcal B$ whenever $\|v\|_\infty\le J$ for a nonnegative integer $J$. The assertion is immediate for $v=0$. Otherwise write $\Psi_v=\sum_S b_S y_S$. At a general smooth complex point above $x_i=x_j$, all $y_k$ are nonzero, and the remaining abscissas are distinct from each other and from $x_i$. In local uniformizing parameters $u_i$ we have
+\[
+ \Psi_v=\frac{\sigma(\sum_i v_i u_i)}
+ {\prod_i\sigma(u_i)^{\alpha_i(v)}
+   \prod_{i<j}\sigma(u_i+u_j)^{\beta_{ij}(v)}} ,
+ \qquad (x_i,y_i)=(\wp(u_i),-\wp'(u_i)/2).
+\]
+There is no pole on the branch $U_i=U_j$. On the branch $U_i=-U_j$, the factor $\sigma(u_i+u_j)$ has a simple zero, and $x_i-x_j$ is also a local parameter since $\wp'(u_i)\ne0$. The numerator is holomorphic. The pole order on either branch is therefore at most $\max(v_i v_j,0)\le J^2$. Since
+\[
+ b_S=(2^s y_S)^{-1}\sum_{\epsilon\in\{\pm1\}^s}
+              \Psi_v(x,\epsilon y)\prod_{i\in S}\epsilon_i ,
+\]
+the same bound holds for every $b_S$. The order at a general point of the divisor determines the valuation at the irreducible factor $x_i-x_j$.
+
+\paragraph{Descent to integral coefficients.}
+Write $b_S=D_S/\Delta_x^M$ with $D_S\in\mathcal A$. If $M>J^2$, then each $(x_i-x_j)^{M-J^2}$ divides $D_S$ over $\C$. Monic division in $x_i$ gives a remainder in the original ring. Its image over $\C$ is zero, hence it already vanishes in the original ring. These linear prime elements are pairwise nonassociate, so the product of their respective powers divides $D_S$. This proves the claim, including at intersections of several diagonals.
+
+\subsection{Specialization and the proof of the kernel identities}
+
+\paragraph{Specialization.}
+After the indicated denominators have been cleared, identities on the generic smooth complex curve hold coefficientwise in the basis $y_S$ of the free module above. They therefore reduce modulo every $p>3$. For compositions of rational functions, we also check that the quantities inverted remain nonzero. For $a\ne0$, the one-variable multiplication formula on the $x$-line has projective coordinates
+\[
+ [\,x\psi_a^2-\psi_{a-1}\psi_{a+1}:\psi_a^2\,].
+\]
+Both entries are polynomials in $x$. The first is monic of degree $a^2$ and the second has degree at most $a^2-1$. Composing the multiplication morphism with $x:E\to\mathbb P^1$ gives the cross-multiplied identity on the universal smooth family. After specialization the total degree of $[a]$ is still $a^2$, including the inseparable degree if $p\mid a$~\cite{ref8}. By multiplicativity of degrees, the induced map on $\mathbb P^1$ has degree $a^2$, so the two specialized entries have no common factor. Thus for $U\ne\OO$, we have $\psi_a(U)=0$ exactly when $[a]U=\OO$.
+
+The one-variable composition in \eqref{eq:3} requires only the additional inverses of $\psi_{u_i}(P)$, $\psi_{u_i+u_j}(P)$ and $x(U_i)-x(U_j)$. All are nonzero by the choice of representatives. The numerator is allowed to vanish. The one-dimensional difference formula of \hyperlink{section.2}{Section~2} follows likewise by clearing denominators in the sigma difference identity.
+
+\begin{proof}[Proof of {\hyperref[stmt:lemma3]{Lemma~3}}]
+At generic complex points, for $v\ne0$ put $V'=\pi_U(v)$. The standard difference formula for $\wp$~\cite[Lemma~3.5]{ref2} and the quadratic exponents in the denominator of the sigma quotient give
+\[
+ \mathcal X_v=x(V')F_v^2,\qquad F_{av}=\psi_a(V')F_v^{a^2}
+\]
+with $a\ne0$ in the second identity. Similarly, for two nonzero directions,
+\[
+ F_{v+z}F_{v-z}=(x(\pi_U(z))-x(V'))F_v^2F_z^2 .
+\]
+Substitution into \eqref{eq:6} eliminates the point coordinates and gives \eqref{eq:6a}. The oddness of $\sigma$ and homogeneity of the quadratic denominator exponents give $F_{-z}=-F_z$. The zero directions follow from $F_0=0$, $F_{\pm e}=\pm1$ and $\mathcal X_0=1$. All these identities with denominators cleared specialize by the free module argument above.
+
+To check the first formula at the input when $V'\ne\OO$, substitute \eqref{eq:3} into \eqref{eq:6}. As $D(v+e)D(v-e)=D(v)^2D(e)^2$ and $D(e)=1$, the one-variable multiplication formula gives $\mathcal X_v=x(V')F_v^2$. If $v\in\Lambda$, then $F_v=0$. By \eqref{eq:4},
+\[
+ \mathcal X_v=-F_{v+e}F_{v-e}=c(v)^2 .
+\]
+For nonzero odd $a$, the coefficient of $x^{(a^2-1)/2}$ in $\psi_a$ is $a$, as follows from the leading term of the sigma quotient at the origin or from the division polynomial recurrence. This coefficient may vanish after specialization. Only the term with this coefficient can survive in \eqref{eq:6}, which gives \eqref{eq:6b}.
+\end{proof}
+
+\begin{proof}[Proof of {\hyperref[stmt:proposition]{Proposition~1}}]
+First suppose that $[n]P\ne Q$. Applying \eqref{eq:4c} and \eqref{eq:6a} successively gives
+\[
+ F_{v_0}\prod_{i<j}\gamma_i\mathcal D_L(v_i)=F_{v_j}.
+\]
+Multiplication of the $j$th summand in \eqref{eq:5} by $F_{v_0}$ thus produces the factor $F_{a_jv_j}=F_{w_{j+1}-w_j}$. By \eqref{eq:6a} the resulting summand is $B_j-B_{j+1}$, where
+\[
+ B_j=\mathcal X_{w_j}\prod_{\substack{0\le h\le d\\h\ne j}} F_{w_h}^2.
+\]
+Both endpoints represent $P$. Hence $B_0=B_d=x(P)\prod_h F_{w_h}^2$, regardless of whether $F_{w_0}=F_{w_d}$. The multiplicative identities remain valid even if intermediate net values vanish. Telescoping gives $F_{v_0}K_n=0$. By \eqref{eq:3} we have $F_{v_0}\ne0$, so $K_n=0$.
+
+Now suppose that $[n]P=Q$. Then $v_j\in\Lambda$ and $\lambda_j=w_j-e\in\Lambda$. By \eqref{eq:4a}, \eqref{eq:4c} and \eqref{eq:6b},
+\[
+ \gamma_i\mathcal D_L(v_i)
+    = L\,\frac{c(v_{i+1})}{c(v_i)},\qquad
+ \prod_{i<j}\gamma_i\mathcal D_L(v_i)
+    = L^j\frac{c(v_j)}{c(v_0)} .
+\]
+Here every $F_{w_h}$ is nonzero. Applying \eqref{eq:4} and using $F_e=1$ yields
+\[
+ \frac{F_{w_j+w_{j+1}}}{F_{w_j}^2 F_{w_{j+1}}^2}
+ = F_{2e}\frac{c(\lambda_j+\lambda_{j+1})}
+ {c(\lambda_j)^2c(\lambda_{j+1})^2}
+ = \frac{F_{2e}}{c(a_jv_j)}.
+\]
+The factors of $\chi$ involving $e$ cancel. For the last equality, \eqref{eq:4a} gives
+$c(\lambda+\mu)c(\mu-\lambda)=c(\lambda)^2c(\mu)^2$, and $\lambda_{j+1}-\lambda_j=a_jv_j$. After multiplication by $\mathcal D_{a_j}(v_j)=a_j c(v_j)^{a_j^2-1}$ and the remaining factors of \eqref{eq:5}, the $j$th summand is exactly
+\[
+ a_jL^j\,\frac{F_{2e}}{c(v_0)}\prod_{h=0}^d F_{w_h}^2 .
+\]
+Summing over $j$ gives \eqref{eq:6c}. The result is nonzero because $p\nmid r$ and $F_{2e}=2y(P)\ne0$. No division by $L$ or $a_j$ was used.
+\end{proof}
+
+\section{A uniform truncation order and simultaneous recovery of the prefix moments}
+\label{stage:path}
+
+For each digit vector, put
+\[
+ \widetilde K_n=\sum_{j=0}^{d-1} F_{w_j+w_{j+1}}\,\mathcal D_{a_j}(v_j)
+ \prod_{\substack{0\le h\le d\\h\ne j,j+1}}F_{w_h}^{\,2}
+ \prod_{i<j}\big(\gamma_i\mathcal D_L(v_i)\big),
+\]
+omitting the terms with $a_j=0$. This expression equals $K_n$ at the input.
+Throughout the deformation we retain all the $w_j$ and refrain from using
+either the identity between net values in \eqref{eq:4c} or the evaluation \eqref{eq:6c}.
+Set $J=3+2dLV$ and $R=4dJ^2$.
+
+\subsection{Clearing denominators and bounding the weight}
+
+Counting multiplicities, each summand has $2d-1$ explicit factors $F$ with
+direction vectors of sup norm at most $J$. There are also at most $d$
+factors $\mathcal D_a(v_i)$ with $|a|\le L$. For $\|v\|_\infty\le V$,
+an exponent of $2(V+1)^2$ on $\Delta_x$ suffices to clear the
+denominators of $\mathcal X_v$. Hence for the term of index $\ell$
+in \eqref{eq:6} the required exponent is bounded by
+\[
+ 2\ell(V+1)^2+(a^2-1-2\ell)V^2
+ \le (a^2-1)(V+1)^2\le J^2 .
+\]
+The total exponent is at most $(3d-1)J^2\le R$. The $\gamma_i$ are
+nonzero scalars computed at the input.
+
+Give $(x,y,A,B)$ weights $(2,3,4,6)$ and give each $\gamma_i$ weight
+zero. Scaling the sigma quotient shows that $\wt F_v=h(v)-1$, where
+$h(v)=\sum v_i^2-\sum_{i<j}v_iv_j$ and
+$|h(v)|\le s(s+1)\|v\|_\infty^2/2$. The identity
+$h(v+e)+h(v-e)=2h(v)+2$ gives $\wt\mathcal X_v=2h(v)$.
+The division polynomial recurrence, or the one-dimensional sigma
+quotient, gives $\wt\psi_a=a^2-1$. Thus every nonzero term of \eqref{eq:6}
+has weight
+\[
+ (a^2-1-2\ell)+2\ell h(v)+(a^2-1-2\ell)(h(v)-1)
+   =(a^2-1)h(v).
+\]
+As $a^2 V^2\le J^2$, each factor has weight at most $s(s+1)J^2/2$.
+Since $\wt\Delta_x=s(s-1)$, each term of
+$\Delta_x^R\widetilde K_n$ has weight bounded by
+\[
+ R s(s-1)+(3d-1)s(s+1)J^2/2
+ < N:=100(d+1)(s+1)^2J^2.                                  \tag{7}\label{eq:7}
+\]
+Reducing powers by $y_i^2=x_i^3+Ax_i+B$ preserves weight.
+For fixed digits, the $\gamma_i$ are constants in $\F_p$, so the
+coefficient of each $y_S$ belongs to $\F_p[A,B,x_1,\ldots,x_s]$.
+After we substitute affine polynomials in $t$ for these variables,
+each coefficient has degree at most $N/2-1$ in $t$. Indeed, each
+variable has weight at least two, $N$ is even, and the inequality
+in \eqref{eq:7} is strict. We have $N\le\poly(m)L^4$.
+
+\subsection{A formal path from a nodal fiber to the input}
+
+Write $\mathsf E_j(q)=\sum_{a\ge1} a^j q^a/(1-q^a)$. In short
+Weierstrass form the Tate curve \cite{ref3} has coefficients and
+coordinates
+\begin{align*}
+ A_T(q)&=-1/48-5\mathsf E_3(q),&
+ B_T(q)&=1/864-7\mathsf E_5(q)/12,\\
+ x_T(z,q)&=1/12+\sum_{\nu\in\Z}\frac{q^\nu z}{(1-q^\nu z)^2}-2\mathsf E_1(q),
+ & y_T(z,q)&=\tfrac z2\partial_z x_T(z,q).
+\end{align*}
+Expand the terms with negative indices using
+$u/(1-u)^2=u^{-1}/(1-u^{-1})^2$. Choose $z_{i0}\in\F_p^\times$
+successively, excluding $\pm1$ and all previously chosen values
+and their inverses. Let $A(t),B(t),x_i(t)$ interpolate linearly
+from $A_T(0),B_T(0),x_T(z_{i0},0)$ at $t=0$ to the respective
+input values at $t=1$. \hyperlink{section.11}{Section~11} treats fields too small for
+these choices.
+
+We seek formal power series satisfying
+\[
+ \begin{aligned}
+ A(t)&=\lambda^4 A_T(q), & B(t)&=\lambda^6 B_T(q),\\
+ x_i(t)&=\lambda^2 x_T(z_i,q), &(\lambda,q,z_i)(0)&=(1,0,z_{i0}).
+ \end{aligned}
+\]
+At the initial point, the Jacobian determinant of the first two
+right-hand sides with respect to $(\lambda,q)$ is
+$\det\left(\begin{smallmatrix}-1/12&-5\\1/144&-7/12\end{smallmatrix}\right)=1/12$.
+The derivative of the last right-hand side with respect to $z_i$
+is $(1+z_{i0})/(1-z_{i0})^3$. Thus we can solve uniquely, one
+coefficient at a time, modulo $t^{N+1}$. Set
+$y_i^+(t)=\lambda^3y_T(z_i,q)$, which has nonzero constant term.
+Replacing $z_i$ by $z_i^{-1}$ gives the opposite branch. The fact
+that $q(t)$ has zero constant term suffices for the truncations
+below.
+
+We retain the $\gamma_j$ in \eqref{eq:5} as functions of the digits. For
+each fixed digit vector their bases remain constant along the
+entire formal path. Two directions representing the same point
+at the input may represent distinct points under deformation.
+We apply {\hyperref[stmt:proposition]{Proposition~1}} only after restoring the input coordinates
+and removing the factor used to clear denominators.
+
+\subsection{Two coefficient ranges in a single truncated ring}
+
+Fix the current prefix $[0,u)$ and put $M=N/2$, a positive integer.
+By the strict inequality in \eqref{eq:7}, after reduction in the $y_i$
+along the line we have a unique representation
+\[
+ \Delta_x^R\widetilde K_n=\sum_S P_{n,S}(t)y_S,\qquad
+                       \deg P_{n,S}<M .
+\]
+For $\nu=0,1$ write $P_S^{(\nu)}(t)=\sum_{0\le n<u}n^\nu P_{n,S}(t)$,
+with $n^0=1$ also at $n=0$. Both polynomials have degree less than
+$M$. In $\mathcal R=\F_p[t]/(t^{N+1})$ introduce the unit $Z_*(t)$
+and the associated weighted sum
+\[
+          Z_*(t)=1+t^M,\qquad
+          G=\Delta_x^R\sum_{0\le n<u}Z_*(t)^n\widetilde K_n.
+\]
+The exponent $n=\sum_i L^i n_i$ of the weight is linear in the
+digits, so \hyperlink{section.7}{Section~7} can absorb it into the existing bases. Let
+$P_S(t)$ be the coefficient of $y_S$ in the free module expression
+for $G$. Then
+\[
+ P_S(t)\equiv P_S^{(0)}(t)+t^M P_S^{(1)}(t)\pmod {t^{2M}}.    \tag{7a}\label{eq:7a}
+\]
+Indeed, $(1+t^M)^n\equiv1+nt^M\bmod t^{2M}$ holds even for $n\ge p$.
+The two ranges of degrees are disjoint. As $N=2M$, the coefficients
+of $P_S$ in degrees $0,\ldots,M-1$ and $M,\ldots,2M-1$ determine
+the two polynomials in full. We discard any coefficient of $t^{2M}$
+retained in the computational ring.
+
+\paragraph{Order of recovery.}
+After specialization to one local sign branch, the infinite series
+$y_i^+(t)$ carry contributions from low degrees of $G$ into higher
+ones. We must first recover $P_S$ by \eqref{eq:8} and then separate the
+two ranges by \eqref{eq:7a}. Only the polynomials $P_S^{(\nu)}$, whose
+degrees are known to be below $M$, can be evaluated directly
+at $t=1$ from these ranges. The exclusions on the nodal parameters
+ensure that $\Delta_x(0)\ne0$, and the choice of input representatives
+ensures that $\Delta_x(1)\ne0$. Singular fibers elsewhere on the line
+do not interfere with polynomial recovery.
+
+One weighted computation per prefix therefore suffices. It preserves
+the truncation order $N$, the net directions, the digit boxes and the
+interpolation degree. The complex parameter $t$ used locally in
+\hyperlink{section.9}{Section~9} is independent of the formal parameter here.
+
+\section{Sign inversion and multiplicative coordinates on the Tate curve}
+
+Let $G_\epsilon(t)$ be the value of $G$ from \hyperlink{section.4}{Section~4} at
+$y_i=\epsilon_i y_i^+(t)$ for $\epsilon\in\{\pm1\}^s$.
+Orthogonality of the characters of the sign group gives
+\[
+ P_S(t)=
+ \frac{2^{-s}\sum_\epsilon G_\epsilon(t)\prod_{i\in S}\epsilon_i}
+      {\prod_{i\in S}y_i^+(t)}
+ \pmod {t^{N+1}}.                                               \tag{8}\label{eq:8}
+\]
+The denominator is a unit. Splitting the coefficients as in \eqref{eq:7a}
+therefore recovers $P_S^{(0)}$ and $P_S^{(1)}$ in full. Evaluate
+both families at $1$, recombine them using the input ordinates
+and divide by $\Delta_x(1)^R$ to obtain the two prefix moments.
+
+\subsection{Dependence on the direction vector}
+
+\begin{lemma}\label{stmt:lemma4}
+Let
+\[
+ J_0=\prod_{\nu\ge1}(1-q^\nu),\qquad
+ T(z)=J_0^{-3}\sum_{u\in\Z}(-1)^u q^{u(u-1)/2}z^u .
+\]
+By the Jacobi triple product,
+$T(z)=(1-z)\prod_{\nu\ge1}(1-q^\nu z)(1-q^\nu/z)/(1-q^\nu)^2$.
+Writing $z^v=\prod z_i^{v_i}$, we have
+\begin{align}
+ F_v &= B_v T(z^v),\nonumber\\
+ B_v&=\lambda^{h(v)-1}
+     \prod_i z_i^{\binom{v_i}{2}}
+       \left(\frac{1}{T(z_i)}\right)^{\alpha_i(v)}
+     \prod_{i<j}\left(\frac{1}{T(z_i z_j)}\right)^{\beta_{ij}(v)}.       \tag{9}\label{eq:9}
+\end{align}
+Each $B_v$ is a unit. All exponents in $B_v$ are integer-valued
+polynomials of degree at most two in $v$.
+\end{lemma}
+
+\begin{proof}
+First take $0<|q|<1$ and put $z=e^{-w}$. Define
+$G_0(w)=e^{w/2}T(e^{-w})$ to fix the half-power convention.
+The triple product gives $T(z^{-1})=-z^{-1}T(z)$, so
+$G_0(-w)=-G_0(w)$. Its zeros are simple and occur precisely on
+the period lattice $2\pi\ii\Z+(\log q)\Z$, and $G_0'(0)=1$.
+
+Take the standard Weierstrass functions for this lattice.
+The function $\sigma$ is odd, has the same simple zeros and
+satisfies $\sigma'(0)=1$ \cite{ref9}. The functions
+$x_T(e^{-w},q)$ and $\wp(w)$ have the same periods and principal
+parts. In the formula of \hyperlink{section.4}{Section~4} the term with $\nu=0$ is
+$w^{-2}-1/12+O(w^2)$, and the remaining terms of the bilateral
+sum contribute a total constant term
+$2\sum_{\nu\ge1}q^\nu/(1-q^\nu)^2=2\mathsf E_1(q)$.
+The difference of the two functions is thus constant and vanishes
+at the origin. Differentiating the logarithm of the triple product
+twice, term by term, gives the first of the identities
+\[
+ (\log G_0)''=-\wp(w)+1/12-2\mathsf E_1(q),\qquad (\log\sigma)''=-\wp(w).
+\]
+Consequently $\sigma/G_0$ extends to a nowhere vanishing entire
+function taking the value $1$ at $0$. Its second logarithmic
+derivative is constant, whence $\sigma/G_0=\exp(cw^2+dw)$. The
+quotient of the two odd functions is even, so differentiation at
+the origin gives $d=0$. Substitute
+$\sigma(w)=\exp(cw^2)z^{-1/2}T(z)$ into \cite[Definition~3.1]{ref2}.
+The identity
+\[
+ \left(\sum v_i w_i\right)^2
+  =\sum\alpha_i w_i^2+\sum_{i<j}\beta_{ij}(w_i+w_j)^2
+\]
+cancels all exponential corrections. The remaining half-powers
+combine to give $z_i^{(v_i^2-v_i)/2}$ for each $i$. Scaling gives
+$\lambda^{h(v)-1}$. These conventions give $\Psi_{2e_i}=2y_i$
+and $\Psi_{e_i-e_j}=x_j-x_i$.
+
+To pass to formal series, first take $\lambda,z_1,\ldots,z_s$ in
+\eqref{eq:9} to be independent units. Let $\mathcal U$ be the localization
+of the Laurent polynomial ring in these variables over $\Z[1/6]$
+obtained by also inverting
+\[
+ 1-z_i\quad(1\le i\le s),\qquad z_i-z_j,\quad 1-z_i z_j\quad(1\le i<j\le s).
+\]
+Since
+\[
+ x_T(z_i,0)-x_T(z_j,0)=
+ \frac{(z_i-z_j)(1-z_i z_j)}{(1-z_i)^2(1-z_j)^2},
+\]
+the substituted $\Delta_x$ is a unit in $\mathcal U[[q]]$.
+\hyperlink{section.3}{Section~3} therefore defines the left-hand side of \eqref{eq:9} over this
+ring. The constant terms of $T(z_i)$ and $T(z_i z_j)$ on the
+right are also units. For every degree in $q$, the coefficients
+on both sides are rational functions in the same variables. They
+agree on an open set over $\C$ and hence in $\mathcal U$. We may
+therefore reduce modulo $p$ and then substitute
+$q(t)\in t\F_p[[t]]$ and the chosen unit series. No inversion
+of $1-z^v$ is required.
+\end{proof}
+
+\subsection{Regularity of the multiplication quotient}
+
+Put $u=z^v$ and $V(u)=T(u)/(1-u)$. The triple product shows that
+the constant term of $V(u)$ in $q$ is $1$ and that $V(1)=1$.
+For any integer $a$ define
+\[
+ R_a(u)=\frac{1-u^a}{1-u}\,\frac{V(u^a)}{V(u)} .
+\]
+The first quotient is interpreted as a Laurent polynomial, zero
+for $a=0$. In particular $R_a(1)=a$. Although $R_a$ is defined for
+every integer $a$, we use $\mathcal D_a$ only for odd $a$ or $a=0$,
+as in \eqref{eq:6}. For $v\ne0$, equations \eqref{eq:6} and \eqref{eq:9} in the integral
+domain of independent parameters give
+$F_v\mathcal D_a(v)=B_{av}T(u)R_a(u)$. Here $T(u)$ is nonzero,
+so cancellation in that domain yields
+\[
+ \mathcal D_a(v)=\frac{B_{av}}{B_v}R_a(z^v),\qquad a\in(2\Z+1)\cup\{0\}.       \tag{9a}\label{eq:9a}
+\]
+Both sides are now regular and can be specialized even to paths
+on which $T(u)$ is a nonunit or vanishes identically. If $v=0$,
+then $B_{av}=B_v$ and \eqref{eq:6} verifies the same formula directly.
+
+If $z^v\equiv1$, then $\mathcal D_a(v)=aB_{av}/B_v$. If we only
+know that $z^v(0)=1$, this simplification holds for the constant
+term alone. At the input, \eqref{eq:6b} gives
+$\mathcal D_a(v)=a\,c(v)^{a^2-1}$ for $v\in\Lambda$.
+The multiplier must be retained at each stage.
+
+\subsection{Precomputing translation multipliers in short directions}
+
+The right-hand side of \eqref{eq:4b} requires only
+$F_{\lambda+e_i},F_{\lambda+2e}$ and the values $F_{e_i}=1$,
+$F_{2e}=2y(P)$. In this formula $\lambda$ denotes a relation vector.
+Deleting the zero coordinates of any required direction $z$ leaves
+$s'\le3$ base points and $\|z\|_\infty\le J'=L+3$. Such deletions
+leave the sigma quotient unchanged because the corresponding
+denominator exponents vanish. A zero direction gives zero directly.
+Write $\Delta'$ for the product of pairwise differences of the
+remaining $s'$ abscissae.
+
+By \hyperlink{section.3}{Section~3}, $(\Delta')^{(J')^2}F_z$ is a polynomial of weight at most
+\[
+ (J')^2 s'(s'-1)+s'(s'+1)(J')^2/2\le12(J')^2 .
+\]
+Hence each coefficient of $y_S$ has degree at most $6(J')^2$ along
+the line. Take $N'=12(J')^2$. Construct the line of \hyperlink{section.4}{Section~4}
+separately for these at most three base points and compute
+$\lambda(t),q(t),z_i(t)$. Evaluate \eqref{eq:9} directly modulo $t^{N'+1}$
+for at most eight sign choices. Since $q(0)=0$, only the integers
+$j$ satisfying $\binom j2\le N'$ are needed in the series for $T$.
+Formula \eqref{eq:9} never divides by $T(z^v)$, even when it is a nonunit.
+Multiply by the clearing power of $\Delta'$, take the sign averages
+in \eqref{eq:8} and divide by the corresponding units to recover the full
+polynomials. Evaluate at $1$, recombine using the input ordinates,
+and divide by the clearing power of $\Delta'$ at the input.
+
+This precomputation applies \eqref{eq:9} to a single fixed $F_z$ at a time.
+It requires no $\gamma_i$, no moment weights and no general
+high-dimensional box sum. There are $\poly(m)$ required directions,
+and $\lambda(R)$ uses only known points and their multiples.
+Substituting $N'$ in the formal series costs of \hyperlink{section.10}{Section~10} gives
+precomputation costs of $L^6 B_*^{O(1)}$ bit operations with basic
+arithmetic and $L^4 B_*^{O(1)}$ with fast arithmetic, where
+$B_*=b+m+2$.
+
+A base point of order two has zero input ordinate. The series
+inverted in \eqref{eq:8} is $y_i^+(t)$ at the nodal fiber, whose constant
+term is still nonzero. The actual ordinate occurs only as a
+multiplicative factor in recombination.
+
+\section{Harmonic expansions of multiplication quotients and squares}
+\label{stage:sq}
+
+\subsection{Two sums with three indices}
+
+We work in $\mathcal R=\F_p[t]/(t^{N+1})$. We first establish the
+identities with an independent multiplicative variable $z$ and
+then substitute $\prod_i z_i^{v_i}$ for $z$. For $a>0$ let
+$G_a(z)=\sum_{c=0}^{a-1}z^c$. We claim that
+\begin{align}
+ V(z)&=J_0^{-3}\sum_{l\ge0}(-1)^l q^{l(l+1)/2}\sum_{i=-l}^{l}z^i,\nonumber\\
+ H_0(z)&=\sum_{h\ge1,\,j\ge0}(-1)^h q^{h(h+1)/2+hj}
+                    (z^j-z^{-j-1}),\nonumber\\
+ R_a(z)&=G_a(z)V(z^a)+T(z^a)H_0(z).                            \tag{10}\label{eq:10}
+\end{align}
+Recall that $V(z)=T(z)/(1-z)$. Pairing the terms with
+$u=-l,l+1$ in $T$ and cancelling $1-z$ gives the first formula.
+To prove the last one, take $0<|q|<1$ and consider
+\[
+ A(z)=\sum_{h\in\Z}\frac{(-1)^h q^{h(h+1)/2}}{1-zq^h}.
+\]
+The series converges normally on compact subsets of $\C^\times$
+away from its poles. Shifting the index in $A(qz)$ and using
+$\sum_h(-1)^h q^{h(h-1)/2}=0$ gives $A(qz)=-zA(z)$.
+We also have $T(qz)=-z^{-1}T(z)$, and the simple zeros of $T$
+cancel every pole of $A$. Thus $TA$ has multiplicative period $q$.
+It is bounded on a closed fundamental annulus and hence throughout
+$\C^\times$. It extends to a constant function, whose value is $1$
+by the limit at $z=1$.
+
+In the annulus $|q|<|z|<|q|^{-1}$, expand the terms with $h>0$
+in nonnegative powers of $z$. For $h<0$ put $h'=-h>0$ and use
+$(1-zq^{-h'})^{-1}=-\sum_{j\ge0}z^{-j-1}q^{h'(j+1)}$.
+This gives $A(z)=1/(1-z)+H_0(z)$. Multiplication by $T(z^a)$
+proves \eqref{eq:10}. The coefficients of each power of $q$ in \eqref{eq:10} are
+Laurent polynomials over $\Z$. We may therefore reduce to positive
+characteristic before substituting arbitrary unit series.
+
+\paragraph{Signed multiples and the triangular summation range.}
+We have $R_{-a}(z)=-z^{-a}R_a(z)$. The factor $B_{\pm av}/B_v$
+in \eqref{eq:9a} still uses the actual signed multiple. The identity
+$R_a(1)=a$ holds throughout, and no step inverts $T(z^v)$.
+In the sum for $V$, substitute
+\[
+ l=u_1+u_2+\eta,\qquad i=u_1-u_2,\qquad u_1,u_2\ge0,\quad\eta=0,1 .
+\]
+Conversely, $\eta$ is the parity of $l+i$ and
+$u_1=(l+i-\eta)/2,\ u_2=(l-i-\eta)/2$. Thus the first summand
+on the right of \eqref{eq:10} has indices $c,u_1,u_2$. The second has
+the index $u$ of $T$ together with $h,j$.
+
+\subsection{Separating the two indices of a square}
+
+In $T(z)^2$, write the two summation indices as
+\[
+ n_1=u+v,\qquad n_2=u-v+\eta,\qquad \eta\in\{0,1\}.
+\]
+Here $u,v$ are local integer variables. The parity of $n_1+n_2$
+determines $\eta$ uniquely, and $u=(n_1+n_2-\eta)/2$, $v=n_1-u$.
+The identity
+\[
+ \binom{n_1}2+\binom{n_2}2=u(u-1+\eta)+v(v-\eta)
+\]
+separates the quadratic terms. Each exponent of $q$ is nonnegative,
+and only finitely many terms contribute to any given degree. We may
+therefore regroup the terms to obtain
+\begin{align}
+ T(z)^2&=J_0^{-6}\sum_{\eta=0}^1(-1)^\eta S_{\eta}^{\rm sq}(q)
+              \sum_{u\in\Z}q^{u(u-1+\eta)}z^{2u+\eta}, \tag{10a}\label{eq:10a}\\
+ S_{\eta}^{\rm sq}(q)&=\sum_{v\in\Z}q^{v(v-\eta)} .\nonumber
+\end{align}
+The two series $S_{\eta}^{\rm sq}$ are independent of the direction,
+the original digits and the signs in \eqref{eq:8}. Their constant terms are
+$1$ and $2$, respectively, making both series units in $\mathcal R$.
+To compute $F_w^2$, multiply \eqref{eq:10a} by $B_w^2$, retaining the full
+dependence on the direction. After the substitution
+$z=\prod_i z_i^{w_i}$, the extra exponent of $z_i$ is
+$(2u+\eta)w_i$, of degree at most two.
+
+\subsection{Truncation and precomputation}
+
+Let $M_0=\lceil\sqrt{2N}\rceil+2$. As $q(t)\in t\F_p[[t]]$, every
+term with exponent of $q$ greater than $N$ vanishes in $\mathcal R$.
+Thus we may restrict the bilateral indices in $T$ and \eqref{eq:10a} to
+absolute value at most $M_0$, take $l\le M_0$ in $V$, and take
+$1\le h\le M_0,\ 0\le j\le N$ in $H_0$. We can enlarge these ranges
+as long as they include all terms of low degree. All factors have
+nonnegative exponents of $q$, so subsequent multiplications cannot
+bring high-degree terms back into the retained range.
+
+First compute the two $S_{\eta}^{\rm sq}$ and $J_0$ through degree $N$
+in $q$, then substitute $q(t)$ by Horner's rule. The coefficients
+of the first two series can be filled in term by term. For $J_0$,
+multiply successively by $1-q^i$ for $1\le i\le N$, using a total
+of $O(N^2)$ field operations. Substitution takes $O(N)$ truncated
+multiplications, included in the precomputation costs in
+Sections~10 and~11A.
+
+Each nonzero summand in \hyperlink{section.4}{Section~4} has a single unsquared factor,
+$d-1$ squares and at most $d$ quotients. Equation \eqref{eq:10a} reduces the
+number of free integer indices for the explicit factors $F$ from
+$2d-1$ to $d$. Including the original $m$ digits and the indices
+of all quotients, there are at most $m+4d$ integer indices before
+the second digit expansion.
+
+\section{Digit allocation, product truncation and polynomial lifting}
+
+\subsection{A second digit expansion}
+
+To distinguish the digit parameter from the unknown index $k$,
+write $k_0=2$ for the basic version and $k_0=4$ for the fast
+version. In this section $B$ denotes the corresponding
+radix $B_0$ or $B_1$, respectively. Choose the smallest integer
+$B\ge2$ satisfying
+\[
+ B^{k_0/2}\ge L,\qquad B^{k_0}>M_0+1,\qquad B^{2k_0}>N+1 .
+\]
+By \eqref{eq:7}, $B\le\poly(m)L^{2/k_0}$. For an interval $[0,a)$ with
+$a\le B^j$, use one full digit box if $a=B^j$. Otherwise, split
+the interval at the most significant differing digit as in
+\hyperlink{section.3}{Section~3}, producing at most $j$ boxes. Each free original digit
+$n_i$ and the index $c$ of $G_a$ require at most $k_0/2$ digits
+apiece. Substitute fixed original digits directly.
+
+\paragraph{Padding to full intervals.}
+Split each bilateral index of $T$ or of the square expansion as
+$u=-l$ or $u=1+l$, taking $0\le l<B^{k_0}$ on each side.
+The exponent of $q$ is $l(l+1)/2$ for $T$ and one of
+$l(l+1),l^2,(1+l)^2$ for the square. This partition counts zero
+exactly once. Use the same full interval for each of $u_1,u_2$
+in $V$. For $l\le M_0$, the inverse substitution always puts them
+in this interval. Extra terms of high degree vanish in the truncated
+ring. These indices thus require no further subdivision by their
+upper endpoints.
+
+\paragraph{The two indices in the product $hj$.}
+For $H_0$ we replace the original range by the $k_0$ disjoint rectangles
+\[
+ B^{i-1}\le h<B^i,\qquad 0\le j<B^{2k_0-i+1},
+       \qquad 1\le i\le k_0 .                                  \tag{10b}\label{eq:10b}
+\]
+For $h\ge B^{k_0}$ the triangular number $h(h+1)/2$ already exceeds
+$N$. In rectangle $i$, every omitted $j$ satisfies
+$hj\ge B^{2k_0}>N$ and hence contributes zero. All additional
+terms also vanish. The index $h$ uses $i$ digits, with leading digit
+in $[1,B)$, and $j$ uses $2k_0-i+1$ digits. Together they need
+only $2k_0+1$ digits, and each rectangle remains an integer box.
+
+\begin{table}[htbp]
+\centering
+\caption{Digit and branch counts for the factors in a summand.}
+\label{tab:branchcounts}
+\small
+\begin{tabular}{@{}lcc@{}}
+\hline
+Factor & Free digits, at most & Branches per factor, at most \\ \hline
+Single $F$ & $k_0$ & $2$ \\
+Square $F^2$ & $k_0$ & $2\cdot2=4$ \\
+Quotient term $G_a V$ & $k_0/2+2k_0$ & $2(k_0/2)=k_0$ \\
+Quotient term $T H_0$ & $3k_0+1$ & $2\cdot2\cdot k_0=4k_0$\\
+\hline
+\end{tabular}
+\end{table}
+The two binary choices in the last row of Table~\ref{tab:branchcounts} come from the two ranges
+of $T$ and the two monomials of $z^j-z^{-j-1}$. A negative multiple
+changes only a unit and a sign. Adding the branch counts for the
+two quotient terms gives at most $5k_0$ branches per quotient.
+
+\subsection{Dimension and number of boxes}
+
+Apply the expansion to each original digit box, nonzero summand
+and sign choice. Write $w_1,\ldots,w_g$ for the free digits, all
+in $[0,B)$. Combining at most $m$ original digit boxes, at most $d$
+summands and the $2^s$ signs in \eqref{eq:8} gives
+\begin{align*}
+ g&\le (k_0/2)m+k_0d+(3k_0+1)d,\\
+ \#\{\text{expanded boxes}\}
+ &\le md\,2^s(k_0/2)^m\,2\cdot4^{d-1}(5k_0)^d=2^{O(m)} .
+\end{align*}
+The second bound counts boxes with multiplicity for one prefix across all the
+$G_\epsilon$ in the numerator of \eqref{eq:8}. We account for sign inversion
+separately. The basic version has $g\le m+9d\le10m+9$, and the fast
+version has $g\le2m+17d\le19m+17$. Removing coordinates
+with a single possible value may reduce $g$ further.
+
+\subsection{Combining bases with integer-valued exponents}
+
+The sum over each box in $\mathcal R$ has the form
+\[
+  \sum_{w\in I'}\prod_\nu A_\nu(t)^{Q_\nu(w)} .                 \tag{11}\label{eq:11}
+\]
+The direction vectors are affine in the original digits.
+The series factors come from \eqref{eq:4c}, \eqref{eq:7a}, \eqref{eq:9}, \eqref{eq:9a}, \eqref{eq:10} and \eqref{eq:10a}.
+We can encode signs with the base $-1$. The weight $Z_*(t)^n$
+and the translation multipliers in \eqref{eq:4c} are also powers of units.
+The common factor $\Delta_x^R$ can be restored after summing the
+boxes. Every base except possibly $q(t)$ is a unit. Each $Q_\nu$
+is an integer-valued polynomial of degree at most two. Finite
+differences express it in the form
+\[
+ a_0+\sum_i a_i w_i+\sum_i b_i\binom{w_i}{2}
+                    +\sum_{i<j}b_{ij}w_iw_j .
+\]
+For the base $q(t)$ all coefficients are nonnegative. Indeed,
+$l,h,j$ are affine forms with nonnegative coefficients. For the
+triangular numbers, use
+$\binom{x+y}2=\binom x2+xy+\binom y2$ and
+$\binom{cw}2=c^2\binom w2+\binom c2w$.
+The remaining squares and products expand directly.
+Unit bases allow negative coefficients. Use these coefficients as
+exponents in precomputation and combine the bases for each monomial
+$M_\mu$ into a single $D_\mu$, taking every zeroth power to be $1$.
+
+\subsection{Lifting to scalar interpolation}
+
+Set $A_g=1+2g+\binom g2$, $U=A_gB^2$ and $D=(N+1)U$.
+Choose a polynomial representative of degree at most $N$ for each
+nonzero $D_\mu$ and use $t^{N+1}$ for the zero class. All chosen
+polynomials are nonzero, and $\sum_\mu M_\mu(w)\le U$. The lifted
+sum in the ordinary polynomial ring therefore has degree at most
+$D$. Choose $D+1$ field elements avoiding the roots of every base.
+Evaluate and interpolate first, then reduce modulo $t^{N+1}$.
+There are at most $A_g(N+1)$ excluded points. \hyperlink{section.11}{Section~11} gives
+the alternative for small fields. This order of operations avoids
+assuming an evaluation homomorphism from the truncated ring to
+the scalar field.
+
+\section{Finite Fourier inversion over auxiliary fields}
+\label{stage:crt}
+
+Fix an interpolation point. Represent each nonzero scalar base
+by an integer $d_\mu$ in $\{1,\ldots,p-1\}$. For the present box
+consider the nonnegative integer
+\[
+      Z=\sum_{w\in I'}\prod_\mu d_\mu^{M_\mu(w)},\qquad
+      0\le Z<2^{H},\quad
+      H=2+\lceil\log_2 |I'|\rceil+bU .                          \tag{12}\label{eq:12}
+\]
+Skip empty boxes and evaluate zero-dimensional boxes directly.
+The choice of interpolation point guarantees the existence of
+the positive representatives above. The $M_\mu$ are the nonnegative
+monomials listed in \hyperlink{section.7}{Section~7}. Ultimately we need only $Z\bmod p$.
+
+\subsection{Chinese remaindering}
+
+Take distinct odd primes $\ell$ dividing none of the $d_\mu$
+until their product exceeds $2^H$. At most $1+b(1+2g+\binom g2)$
+primes are excluded. It suffices to inspect the first
+$H+2+b(1+2g+\binom g2)$ primes. By the prime number theorem,
+doubling the search interval successively bounds both the largest
+required prime and the number of primes used by
+$R_0=L^{4/k_0}(b+m+2)^{O(1)}$. Trial division suffices to identify
+the primes, and ordinary incremental Chinese remaindering suffices
+to recover the integer.
+
+\subsection{Computation modulo one prime}
+
+Choose a generator $\gamma$ of $\F_\ell^\times$ and put
+$\kappa=\ell-1$. Listing its powers gives
+$d_\mu\equiv\gamma^{a_\mu}\pmod\ell$. This computation takes place
+in an auxiliary field of size at most $R_0$. Put
+\[
+ P(w)=\sum_\mu a_\mu M_\mu(w),\quad d(j)=[\gamma^j]_\ell,\quad
+ e(x)=\exp(2\pi\ii x).
+\]
+Fourier inversion on the cyclic group gives the exact integer identity
+\[
+ \begin{aligned}
+ &\sum_{w\in I'}d(P(w)\bmod\kappa)\\
+ &\qquad=\frac1\kappa\sum_{\tau=0}^{\kappa-1}
+ \left(\sum_{j=0}^{\kappa-1}d(j)e(-\tau j/\kappa)\right)
+ \left(\sum_{w\in I'}e(\tau P(w)/\kappa)\right).
+ \end{aligned}                                                  \tag{13}\label{eq:13}
+\]
+The left-hand side is congruent to $Z$ modulo $\ell$. We accumulate
+the first inner sum directly and evaluate the second by {\hyperref[stmt:theoremC]{Theorem~C}}
+or by {\hyperref[stmt:lemmaB]{Lemma~B.1}} of \hyperlink{appendix.B}{Appendix~B}. Their absolute values are bounded by
+$\kappa\ell$ and $|I'|$, respectively. \hyperlink{subsection.9.16}{Section~9.16} gives the working
+precisions for both sums and proves that final rounding is exact.
+The required output precision is $O(1+\log\ell+\log|I'|)$ bits.
+
+It remains to control the absolute error in sums with a rational
+quadratic phase over high-dimensional integer boxes. The bit cost
+in the next section must be uniform in the dimension to accommodate
+the growing parameter chosen in \hyperlink{section.11}{Section~11}.
+
+\section{Quadratic exponential sums over integer boxes}\label{stage:sum}
+
+\subsection{A bound uniform in the dimension}
+
+We use local notation in this section. Write $e(x)=\exp(2\pi\ii x)$ and let
+\[
+ Q(n)=n^tXn/2+v^tn+c,\qquad X=X^t,
+\]
+with rational coefficients. Let $I$ be an integer box in dimension $g\ge1$, with side lengths $N_i\ge1$ and cardinality $V=\prod_iN_i$. For a requested precision $P_0\ge1$, let $S$ be the total binary length of the coefficients and interval endpoints plus $P_0+g+16$. Empty and zero-dimensional boxes can be handled directly. We use $t$ for a complex parameter, a superscript $t$ for ordinary transpose, and a star for conjugate transpose. The symbols $L,T,F$, among others, have local meanings throughout \hyperlink{section.9}{Section~9}.
+
+\begin{theoremC}\phantomsection\label{stmt:theoremC}
+Set
+\[
+ B_{\rm q}=P_0+\lceil\log_2 V\rceil+15g+8,\qquad
+ s_0=\lceil\sqrt g\rceil,\qquad
+ J_i^+=\max\{0,\lceil\log_2(N_i/s_0)\rceil\}.
+\]
+There are absolute constants $C,c_0$ and a deterministic algorithm that returns a complex number $z$ with dyadic rational real and imaginary parts such that
+\begin{equation}
+\begin{aligned}
+ \left|z-\sum_{n\in I}e(Q(n))\right|&\le2^{-P_0},\\
+ T_{\rm bit}&\le S^{c_0}C^g
+ \prod_{i=1}^g\min\{N_i,(1+J_i^+)\sqrt{B_{\rm q}}\}.
+\end{aligned}\tag{9.1}\label{eq:9.1}
+\end{equation}
+The phase matrix may be singular. For a terminal lattice point with $h\ge1$ continuous coordinates, put $K_0=8(B_{\rm q}+4)$. The basic one-parameter recurrence uses $O(3^h h^3 K_0)$ arithmetic operations and stores $O(3^h h^2)$ numbers. \hyperlink{subsection.9.15}{Section~9.15} gives a polynomial-space algorithm for a single point.
+\end{theoremC}
+
+\paragraph{Outline of the proof.}
+For each coordinate we choose either direct enumeration or a smooth expansion. In a term of the expansion some coordinates are fixed at correction points. The weights on all remaining coordinates share a single dilation parameter. Theta identities with a linear source transport polynomial moments to a terminal lattice. It suffices to compute finitely many Taylor coefficients in the dilation parameter, avoiding a separate choice of quadrature nodes for each coordinate.
+
+We bound the Taylor remainder on a complex disk and prove a stronger decay estimate at the real endpoint. A joint estimate for the external factor and the Gaussian mass of the lattice allows us to impose a single bound on a weighted sum of squared distances for both correction points and terminal lattice points. We then account for the bit costs of lattice reduction, the complete enumeration tree, and finite-precision arithmetic.
+
+The proof of {\hyperref[stmt:theoremB]{Theorem~B}} uses the alternative argument in \hyperlink{appendix.B}{Appendix~B} and the integer recovery step in \hyperlink{subsection.9.16}{Section~9.16}. It is independent of {\hyperref[stmt:theoremC]{Theorem~C}}.
+
+\subsection{An exact decomposition into correction points and smooth windows}
+
+If $N_i^2\le B_{\rm q}(1+J_i^+)^2$, enumerate the $N_i$ values of coordinate $i$ directly. For the other coordinates take the initial width $s=s_0$, so that $N_i\ge s$. The error estimates below require only $1\le s\le N_i$. Suppress the coordinate index, write the interval as $[l,r]\cap\Z$, and put
+\[
+ a=l-1/2,\quad b=r+1/2,\quad N=b-a,\quad
+ \Phi(x)=1/2+\int_0^x\ee^{-\pi z^2}\dd z,
+\]
+\[
+ D_s(n)=\Phi((n-a)/s)-\Phi((n-b)/s),\quad
+ E_s(n)={\bf1}_{[l,r]}(n)-D_s(n).
+\]
+The function $\Phi$ is entire. With $J=\lceil\log_2(N/s)\rceil$ and $W=2^Js$, telescoping gives the exact identity
+\[
+ {\bf1}_{[l,r]}=E_s+D_W+
+       \sum_{j=0}^{J-1}(D_{s 2^j}-D_{s 2^{j+1}}).
+\]
+\paragraph{Fixed coordinates.}
+For $x\ge0$, translating the Gaussian tail integral gives $1-\Phi(x)\le\ee^{-\pi x^2}/2$. Set $d(n)=\min(|n-a|,|n-b|)/s$. Then $|E_s(n)|\le\ee^{-\pi d(n)^2}$. A correction point can lie outside the original interval. Partition the integers between the two half-lines according to the nearer endpoint, assigning a tie to just one side. Fixing the coordinate at such an integer leaves a rational quadratic phase in the remaining variables.
+
+\paragraph{Continuous coordinates.}
+The coarse window $D_W$ contributes one term. Each difference of successive scales gives two terms of opposite signs, one per endpoint. Thus there are $1+2J$ continuous choices. The widths specified in \hyperlink{subsection.9.3}{Section~9.3} satisfy
+\[
+ \sum_{\text{continuous choices}}w=W+2\sum_{j=0}^{J-1}5s 2^j/4
+ =W+\tfrac52(W-s)\le7N.
+\]
+Each fine window has Gaussian decay at infinity. The coarse window and the correction weights are also absolutely summable. We may therefore expand into finitely many classes and then sum over the integer indices of each class. The joint truncation in \hyperlink{subsection.9.11}{Section~9.11} avoids a preliminary rectangular cutoff for the correction points.
+
+Only the $h\ge1$ continuous coordinates enter the transformations below. If all coordinates are fixed, we simply multiply the phase factor by the correction weights and the sign of the branch.
+
+\subsection{A single complex parameter and three functions per coordinate}
+
+For a coordinate that is still free, choose a center $u$ and a width $w>0$ and write $x=(n-u)/w$. Up to an overall sign, each continuous term has the form $e^{-\pi x^2}h_0(x)$, where
+\begin{align*}
+ h_0(x)&=e^{\pi x^2}\{\Phi(a_+x+b_+)-\Phi(a_-x+b_-)\},\\
+ h_\pm(x)&=e^{\pi x^2-\pi(a_\pm x+b_\pm)^2}.
+\end{align*}
+The parameters are as follows.
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\hline
+Term & $u$ & $w$ & $(a_+,a_-)$ & $(b_+,b_-)$\\ \hline
+Endpoint difference, $s_j=s_0 2^j$ & $a$ or $b$ & $5s_j/4$ & $(5/4,5/8)$ & $(0,0)$\\
+Coarsest scale & $(a+b)/2$ & $W$ & $(1,1)$ & $(\delta,-\delta)$\\ \hline
+\end{tabular}
+\end{center}
+The fine terms have a positive sign at the left endpoint and a negative sign at the right. Here $\delta=N/(2W)\le1/2$. The slopes in the first row give the two arguments $(n-u)/s_j$ and $(n-u)/(2s_j)$. The choice $w=5s_j/4$ ensures that $|1-a^2|\le39/64$ for every slope $a\in[5/8,5/4]$. This gives a radius of convergence strictly greater than $1$ in the complex parameter.
+
+\paragraph{Closure under differentiation.}
+Direct differentiation gives
+\[
+ h'_0=2\pi xh_0+a_+h_+-a_-h_-,\qquad
+ h'_\pm=2\pi\bigl((1-a_\pm^2)x-a_\pm b_\pm\bigr)h_\pm .
+\]
+In the remaining $h$ dimensions, index the states by $\sigma\in\{0,+,-\}^h$. Write $H_\sigma(x)=\prod_i h_{i,\sigma_i}(x_i)$. Then
+\[
+ \partial_j H_\sigma(x)=
+ 2\pi d_{\sigma j}x_j H_\sigma(x)
+       +\sum_\tau A^j_{\sigma\tau}H_\tau(x).                    \tag{9.2}\label{eq:9.2}
+\]
+Here $d_{\sigma j}$ is $1$ if $\sigma_j=0$ and $1-a_\pm^2$ if $\sigma_j=\pm$. The derivative formulas determine $A^j$ directly. Each row has at most two nonzero entries, and the state can change only at position $j$.
+
+\paragraph{The dilation parameter.}
+In each continuous term replace $\prod_i h_{i,0}(x_i)$ by $H_{\mathbf0}(t x)$, using the same $t$ in all coordinates. We seek its contribution at $t=1$. A direct expansion of higher derivatives would involve multiple indices. We first transform a theta function with a linear source so that \eqref{eq:9.2} yields a recurrence in a single degree at each terminal lattice point.
+
+\subsection{Theta transformations with a linear source}
+
+Fix a continuous term. Retain $X,v,c$ for the coefficients of the phase after substituting the fixed coordinates. Put
+\[
+ D=\diag(1/w_i),\qquad Y_0=D^2,\qquad Z_0=X+\ii Y_0,\qquad
+ \alpha=-u,\qquad \beta=Xu+v.
+\]
+After extracting the phase factor $e(c+u^tXu/2+u^tv)$, the underlying sum is $\Theta_{\alpha,\beta}(Z_0)$, where
+\[
+ \Theta_{\alpha,\beta}(Z)=
+ \sum_{n\in\Z^h}e\bigl(x^tZx/2+x^t\beta\bigr),\qquad x=n+\alpha .
+\]
+Here $x$ denotes the unscaled coordinate vector. To keep track of all polynomial moments, multiply each summand by
+\[
+ \exp(2\pi z^t Lx+\pi z^t Tz),\qquad L_0=D,\quad T_0=0.
+\]
+The source $z$ is a complex vector and $T=T^t$. Denote the accumulated external factor by $C_{\rm ext}$, initially $1$. In the following rules the old sum equals the new sum times the indicated factor.
+
+\paragraph{Integral transformations.}
+A unimodular basis change $Z'=U^t ZU$ gives $\alpha'=U^{-1}\alpha$, $\beta'=U^t\beta$, and $L'=LU$. If $Z'=Z+H$ for an integral symmetric matrix $H$, let $d=\diag H$ be its diagonal vector. Then $\beta'=\beta-H\alpha-d/2$, and the external factor is $e((\alpha^t H\alpha+\alpha^td)/2)$, since $n^t H n\equiv n^t d\bmod 2$. Shifting the characteristics to $(\alpha+a,\beta+b)$ for integral vectors $a,b$ introduces the factor $e(-\alpha^t b)$. All unspecified parameters are unchanged. In particular,
+\[
+ \Theta_{\alpha,\beta}(Z)=e(-\alpha^t b)\Theta_{\alpha+a,\beta+b}(Z). \tag{9.3a}\label{eq:9.3a}
+\]
+\paragraph{Inversion in the first coordinate.}
+Write $Z=\left(\begin{smallmatrix}\zeta&w^t\\ w&M_0\end{smallmatrix}\right)$ and $J=\left(\begin{smallmatrix}\zeta&w^t\\0&I\end{smallmatrix}\right)$. Poisson summation in the first coordinate gives
+\[
+ Z'=\begin{pmatrix}-1/\zeta&w^t/\zeta\\w/\zeta&M_0-ww^t/\zeta\end{pmatrix},
+ \quad (\alpha'_1,\beta'_1)=(-\beta_1,\alpha_1),
+\]
+\[
+ L'=LJ^{-1},\quad T'=T+\ii L_{\cdot1}L_{\cdot1}^t/\zeta,\quad
+ C'_{\rm ext}/C_{\rm ext}=(-\ii\zeta)^{-1/2}e(\alpha_1\beta_1).                     \tag{9.3b}\label{eq:9.3b}
+\]
+The remaining entries of the characteristics are unchanged. Take the principal square root on the right half-plane. Indeed, for the remaining coordinates $x'$ and integer frequency $k$ in the first coordinate, the Gaussian integral contributes the exponent
+\[
+ -\pi\ii(k-\beta_1-w^tx'+\ii z^tL_{\cdot1})^2/\zeta.
+\]
+Combining this expression with $2\pi\ii k\alpha_1$ and the terms in the remaining coordinates gives \eqref{eq:9.3b}. The series converge absolutely and uniformly on compact sets of source variables, so termwise differentiation is valid.
+
+\subsection{Invariants and the moment functional at a terminal lattice point}
+
+Let $Y=\Im Z$. We recall that a star denotes conjugate transpose and a superscript $t$ denotes ordinary transpose. The transformations preserve the identities
+\[
+    LY^{-1}L^*=I,\qquad T=(I-LY^{-1}L^t)/2.                   \tag{9.4}\label{eq:9.4}
+\]
+Both identities hold at initialization and are preserved by basis changes and integral translations. Under inversion, direct calculation gives $Y'=J^{-*}YJ^{-1}$, which implies the first identity. For the second, since $Y'$ is real we may write $(Y')^{-1}=\bar J Y^{-1}J^t$. Substituting
+$J^{-1}\bar J=I-(2\ii/\zeta)e_1 e_1^t Y$ gives the quadratic correction in \eqref{eq:9.3b}. \hyperlink{subsection.9.8}{Section~9.8} specifies when the transformations stop.
+
+\paragraph{The terminal moment functional.}
+At a terminal lattice point $x=n+\alpha$, set
+\[
+ y=Y^{1/2}x,\qquad M=LY^{-1/2},\qquad \mu=Lx=My .
+\]
+Then $M$ is unitary, $T=(I-MM^t)/2$, and $\|T\|_2\le1$. The computation uses only the complex rational data $L,T,\mu$ and the rational number $x^tYx$. It does not require a matrix square root. Define a linear functional on polynomials by the formal generating function
+\[
+ \LL e^{2\pi z^t v}=\exp(2\pi\mu^tz+\pi z^tTz),                 \tag{9.5}\label{eq:9.5}
+\]
+where $v$ is now a dummy variable. Comparing coefficients or differentiating in $z$ gives
+\[
+ \LL(v_i f)=\mu_i\LL(f)+(2\pi)^{-1}\sum_j T_{ij}\LL(\partial_j f).
+                                                                    \tag{9.6}\label{eq:9.6}
+\]
+Thus an initial polynomial weight $f(D(n+\alpha_0))$, where $\alpha_0$ is the initial characteristic, becomes $\LL(f)$ at each terminal lattice point. The source-free theta summand and the external factor remain in the expression. For $f=H_\sigma(tv)$ we apply this observation first to each coefficient of $t$ separately.
+
+\paragraph{An integral representation.}
+The real and imaginary parts of the symmetric unitary matrix $MM^t$ are commuting real symmetric matrices. They admit simultaneous orthogonal diagonalization. Taking square roots of the diagonal entries of $T$ in this basis gives a matrix $A$ with $AA^t=T$ and $\|A\|_2\le1$. By \eqref{eq:9.5}, for polynomials we have
+\[
+ \LL f=\int_{\RR^h}e^{-\pi\|\xi\|^2} f(\mu+A\xi)\dd \xi.
+\]
+We use this representation for analytic continuation and error bounds. The algorithm itself uses finitely many applications of \eqref{eq:9.6}.
+
+\subsection{Uniform Gaussian decay on a complex disk}
+
+\begin{lemma}[Complex disk estimate]\label{stmt:lemma5}
+Set $\rho=11/10$. The function $F_\sigma(t)=\LL[H_\sigma(tv)]$ is analytic in a neighborhood of the closed disk $|t|\le\rho$ and satisfies, throughout that disk,
+\[
+             e^{-\pi\|y\|^2}|F_\sigma(t)|
+              \le 2^{10h} e^{-\pi\|y\|^2/8} .                 \tag{9.7}\label{eq:9.7}
+\]
+\end{lemma}
+
+The terminal Gaussian is essential to this estimate. Bounding the terms separately in absolute value using only $\|T\|\le1$ can overestimate the growth in $\mu$.
+
+\begin{proof}
+\emph{Integration over the slopes.}
+For an endpoint difference and for the coarsest scale, respectively, we have
+\[
+ h_0(tv)=tv\int_{5/8}^{5/4}e^{\pi(1-a^2)t^2v^2}\dd a,\qquad
+ h_0(tv)=\int_{-\delta}^\delta e^{-2\pi btv-\pi b^2}\dd b .
+\]
+Here $v$ denotes one coordinate. The two endpoint states use the corresponding exponential values directly. It therefore suffices to consider a complex diagonal matrix $P_1$ and a complex vector $u$ with
+\[
+ G=\LL\exp(\pi v^tP_1v+2\pi u^tv),\quad
+ (P_1)_{jj}=(1-a_j^2)t^2,\qquad
+ \|P_1\|\le (39/64)\rho^2<3/4 .
+\]
+On a coarse coordinate take $a_j=1$ and $u_j=-b_jt$. For an endpoint difference take $u_j=0$ and generate the extra factor $tv_j$ by applying $(t/(2\pi))\partial_{u_j}$. The real integral from \hyperlink{subsection.9.5}{Section~9.5} has a Gaussian majorant since $\|A^t P_1 A\|<3/4$. For fixed $y$ this justifies interchanging the integrations and finitely many differentiations.
+
+\emph{Completing the square.}
+Set $K=(I-TP_1)^{-1}\mu$. Substitute $v=\mu+A\xi$ and integrate the Gaussian in $\xi$ to obtain
+\[
+ G=\frac{\exp\{\pi[\mu^tP_1K+2u^tK+
+                u^t(I-TP_1)^{-1}Tu]\}}
+              {\det(I-TP_1)^{1/2}} .                           \tag{9.8}\label{eq:9.8}
+\]
+Indeed, the quadratic matrix is $I-A^tP_1 A$ and the linear coefficient is $A^t(P_1\mu+u)$. The identity $A(I-A^tP_1 A)^{-1}A^t=(I-TP_1)^{-1}T$ and Sylvester's determinant identity give the formula. The complex Gaussian integral follows by analytic continuation from the real positive definite case. Throughout this open ball the square root of the determinant is continued from its value $1$ at $P_1=0$. A new choice of the principal branch at each point would not justify the formula.
+
+\emph{Cancellation in the quadratic term.}
+Set $D_1=P_1(2I-P_1)^{-1}$ and $X_1=M^tD_1M$, using $D_1$ locally as a matrix symbol. Since $T=(I-MM^t)/2$,
+\[
+ I-TP_1=(I+MM^tD_1)(I-P_1/2),\qquad
+ (I-P_1/2)K=M(I+X_1)^{-1}y .
+\]
+It follows that $\mu^tP_1K=2y^t X_1(I+X_1)^{-1}y$. Write
+\[
+ \mathcal E=\|y\|^2-\Re(\mu^tP_1K)
+     =\Re\bigl[y^t(I-X_1)(I+X_1)^{-1}y\bigr].
+\]
+Let $w=(I+X_1)^{-1}y$. Since $y$ is real, $\mathcal E=\|w\|^2-\|X_1 w\|^2$. The bound $\|X_1\|\le3/5$ gives $\mathcal E\ge\|y\|^2/4$. Also, $Mw=(I-P_1/2)K$ and $X_1 w=M^tP_1K/2$, so
+\[
+ \boxed{\mathcal E=\sum_j (1-\Re(P_1)_{jj})|K_j|^2.}             \tag{9.9}\label{eq:9.9}
+\]
+The first bound controls the lattice tail, while \eqref{eq:9.9} controls the linear terms.
+
+\emph{Source derivatives.}
+Differentiate at most once in each source coordinate, using Cauchy's estimate on a circle of radius $1/8$. For these coordinates $|u_j|\le1/8$. On coarse coordinates $|u_j|\le11/20$ and $(P_1)_{jj}=0$. Equation \eqref{eq:9.9} gives
+\begin{align*}
+ 2\Re(u^tK)&\le\mathcal E/2+
+        2\sum_j |u_j|^2/(1-\Re(P_1)_{jj})\le \mathcal E/2+0.605h,\\
+ |u^t(I-TP_1)^{-1}Tu|&\le 4\|u\|^2\le1.21h .
+\end{align*}
+The inverse square root of the determinant in \eqref{eq:9.8} has modulus at most $2^h$. The factor from each derivative, including the length of the associated slope interval, is at most $(5/8)\rho\cdot8/(2\pi)<1$. The remaining integration intervals have length at most $1$. Thus the prefactor is at most $2^h e^{1.815\pi h}<2^{10h}$. Since $\mathcal E/2\ge\|y\|^2/8$, this proves \eqref{eq:9.7}. The strict inequality $39\rho^2/64<3/4$ allows a slight enlargement of the disk while retaining a positive Gaussian decay rate.
+\end{proof}
+
+The same estimate holds for the initial sum by taking $M=I$ and $T=0$. The series on both sides converge normally on the disk. Each coefficient of $t$ involves only a polynomial moment, and \hyperlink{subsection.9.5}{Section~9.5} proves that the Taylor coefficients at $t=0$ agree term by term. Hence the sums agree at $t=1$ as well. This argument avoids any assumption that an infinite-order differential operator commutes with summation.
+
+\subsection{The one-parameter recurrence}
+
+In addition to $F_\sigma$, define $m_{\sigma i}=\LL[v_i H_\sigma(tv)]$ and $N_{\sigma ik}=\LL[v_i v_k H_\sigma(tv)]$, suppressing the dependence on $t$. For each $j$ write $(A^j F)_\sigma=\sum_\tau A^j_{\sigma\tau}F_\tau$ and use the same convention for $m_{\cdot k}$. Equations \eqref{eq:9.2} and \eqref{eq:9.6}, together with the product rule, yield three formal power series identities
+\begin{align}
+ m_{\sigma i}
+ &=\mu_i F_\sigma+\sum_j T_{ij}\!\left[
+ t^2d_{\sigma j}m_{\sigma j}+\tfrac{t}{2\pi}(A^j F)_\sigma\right], \tag{9.10}\label{eq:9.10}\\
+ N_{\sigma ik}
+ &=\mu_i m_{\sigma k}+\tfrac{T_{ik}}{2\pi}F_\sigma
+ +\sum_j T_{ij}\!\left[t^2d_{\sigma j}N_{\sigma jk}
+  +\tfrac{t}{2\pi}(A^j m_{\cdot k})_\sigma\right],              \tag{9.11}\label{eq:9.11}\\
+ F'_\sigma
+ &=\sum_j\left[2\pi t d_{\sigma j}N_{\sigma jj}
+             +(A^j m_{\cdot j})_\sigma\right].                  \tag{9.12}\label{eq:9.12}
+\end{align}
+For \eqref{eq:9.10}, apply \eqref{eq:9.6} to $H_\sigma(tv)$. One factor of $t$ comes from the chain rule and the second from the argument in \eqref{eq:9.2}. For \eqref{eq:9.11}, apply \eqref{eq:9.6} to $v_kH_\sigma(tv)$. Differentiation of $v_k$ gives the middle term. Equation \eqref{eq:9.12} follows by direct differentiation in $t$.
+
+\paragraph{Order of computation.}
+Initialize $F_{\sigma,0}=H_\sigma(0)$. The last index denotes the degree, and coefficients of negative degree are zero. For $n=0,\ldots,K_0-1$ perform the following steps in order.
+\begin{enumerate}
+\item Extract $[t^n]$ in \eqref{eq:9.10} to compute $m_n$. The right-hand side uses only $F_n,m_{n-2},F_{n-1}$.
+\item Extract $[t^n]$ in \eqref{eq:9.11} to compute $N_n$. This uses only $m_n,F_n,N_{n-2},m_{n-1}$.
+\item Extract $[t^n]$ on the right-hand side of \eqref{eq:9.12} and divide by $n+1$ to obtain $F_{n+1}$. Accumulate the coefficients of the all-zero state. The required sum is $\sum_{n=0}^{K_0}F_{\mathbf0,n}$.
+\end{enumerate}
+
+\paragraph{Convention at the final degree.}
+The full state tables for both the basic recurrence and {\hyperref[stmt:theoremF]{Theorem~F}} contain the coefficients of $F,m,N$ through degree $K_0$. Once $F_{K_0}$ is available, perform only the first two steps at $n=K_0$ to obtain $m_{K_0},N_{K_0}$. We never compute $F_{K_0+1}$. If only the truncated sum is needed, the two final updates may be omitted. A rolling implementation stores only the current and two preceding degrees for each array. In exact arithmetic $N_{\sigma ik}=N_{\sigma ki}$.
+
+Each state costs $O(h^3)$ arithmetic operations per degree. A terminal lattice point thus costs $O(3^h h^3 K_0)$ arithmetic operations, with no factor $K_0^h$. Even when $T=I$ and the simultaneous system for the zero state is singular at $t=1$, the coefficient recurrence requires no inversion there. {\hyperref[stmt:lemma5]{Lemma~5}} ensures convergence.
+
+\paragraph{Indices at finite precision.}
+The rational circuit in \hyperlink{subsection.9.13}{Section~9.13} and {\hyperref[stmt:theoremF]{Theorem~F}} retain all ordered pairs of indices for $N$ and keep each divisor $n+1$ exact. An implementation storing only the triangular part must use the update for $i\le k$ consistently and map reversed pairs to the same storage location. Both algorithms must then use this same circuit. Independently rounded rows need not retain exact symmetry.
+
+\subsection{Lattice reduction, termination, and bit lengths}\label{stage:grid}
+
+Apply Hermite--Korkine--Zolotarev (HKZ) reduction to the lattice with Gram matrix $Y$, carrying out the basis change of \hyperlink{subsection.9.4}{Section~9.4} simultaneously. Translate the entries of $X$ into $[-1/2,1/2)$. If $Y_{11}\ge1/2$, stop. The shortest nonzero vector then has length at least $1/\sqrt2$. Otherwise $|\zeta|^2\le1/2$, so apply \eqref{eq:9.3b} and repeat. At each step center the characteristics and keep the rational phase factors separate from the square-root factors arising from inversion.
+
+\paragraph{Number of iterations.}
+All three matrix operations have the form $(A_1 Z+B_1)(C_1 Z+D_2)^{-1}$ with integral blocks. A basis change has diagonal blocks $U^t,U^{-1}$, and a translation has diagonal blocks $I,I$ with the translation matrix in the upper right. Inversion has both diagonal blocks equal to $I-E_{11}$ and off-diagonal blocks $-E_{11},E_{11}$ in the upper right and lower left, respectively. Here $E_{11}=e_1e_1^t$. The denominator is the matrix $J$ from \eqref{eq:9.3b}.
+
+Under composition the denominator matrices multiply by the chain rule. Let $q$ clear the denominators of the real and imaginary parts of the initial $Z_0$, and denote the cumulative denominator matrix by $J_c$. The blocks $C_c,D_c$ of $J_c=C_cZ_0+D_c$ are integral, and each denominator matrix is invertible. Thus $q^h\det J_c$ is a nonzero Gaussian integer. It follows that
+\[
+ q^{-h}\le|\det J_c|=\prod_{\rm inv}|\zeta|\le1,\quad
+ \det Y=\det Y_0/|\det J_c|^2,\quad |C_{\rm ext}|=|\det J_c|^{-1/2}.
+\]
+There are at most $2h\log_2 q$ inversions. By Cramer's rule each entry of the current matrix is a Gaussian integer divided by $q^h\det J_c$. Its real and imaginary parts therefore have a common denominator at most $q^{2h}$. For the characteristics use a separate denominator $q_c$, the least common multiple of $2$ and the initial characteristic denominators. Apart from the initial external phase, the denominators of the rational phase arguments introduced by the transformations divide $2q_c^2$.
+
+\paragraph{Bit lengths in each iteration.}
+Write $r_i$ for the Gram--Schmidt lengths after reduction. The shortest-vector property in each projected lattice, together with size reduction, gives $r_i^2\le r_{i+1}^2+r_i^2/4$. Thus $r_{i+1}^2\ge 3r_i^2/4$. Also $r_1^2\ge q^{-2h}$. Setting $a_*=2^{-h}q^{-2h}$ gives
+\[
+ a_*\le r_i^2\le b_*:=q^{2h}\det Y_0\,a_*^{1-h},\qquad |Y_{ij}|\le h b_* .
+\]
+After centering, the entries of $X$ are bounded and the divisor for one inversion has modulus at least $a_*$. Formula \eqref{eq:9.3b} uses a single division together with additions and multiplications, so the entries at the start of the next iteration have modulus at most $2^{\poly(S)}$. The uniform common denominator bound now gives polynomial bit length at the start of every iteration.
+
+Before each basis change,
+$\lambda_{\min}(Y)\ge\det Y_0/(h\max |Y_{ij}|)^{h-1}$.
+Each column of the change-of-basis matrix therefore has squared norm at most $hb_*/\lambda_{\min}(Y)$. Cofactor bounds control the inverse. The matrix $L$ is the product of polynomially many matrices of polynomial bit length. Taking a common denominator at each step makes the bit lengths of the denominators additive. The numerator requires at most the additional sum of the logarithms of the factor norms plus $O(\log h)$ per step. Recompute $T$ from \eqref{eq:9.4}.
+
+\paragraph{A rational Euclidean embedding.}
+Compute an exact $LDL^t$ factorization of the rational Gram matrix. For a positive diagonal entry $a/b$, expand $ab$ in binary. Each power of two in this expansion is a square or the sum of two squares. Divide the corresponding integer square roots by $b$ and place them in a separate coordinate block for that entry. This realizes the diagonal form by rational vectors. Bounds on minors ensure that both the ambient dimension and the coordinate bit lengths are $\poly(S)$. By Theorem~2.5 and its proof in the extended paper of Hanrot and Stehl\'e~\cite{ref4}, HKZ reduction in rank $h$ takes $2^{O(h)} h^{h/(2\ee)}\poly(S)$ bit operations, with intermediate rational quantities of bit length $\poly(S)$.
+
+More explicitly, write $Y=L_dD_dL_d^t$ and construct a rational matrix $C_d$ as above with $C_d^t C_d=D_d$. The input basis consists of the columns of $C_dL_d^t$. If necessary, scale all columns by a common denominator. Recover the change-of-basis matrix from the output basis by solving a full-column-rank linear system. By HKZ reduction we mean size reduction together with the requirement that the projection of column $i$ onto the orthogonal complement of the first $i-1$ columns be a shortest nonzero vector of the projected lattice. Integer elimination in reverse order can always complete size reduction without changing this projection property.
+
+The ambient dimension may exceed the rank. Throughout the paper, duals, orthogonal complements, projections, and volumes of lattices are taken in the real span of the corresponding lattice. The rational embedding is isometric to $Y^{1/2}\Z^h$. The rank $h$ determines the exponent in the lattice algorithm.
+
+\paragraph{An absolutely convergent series for each branch.}
+Let $\omega$ be the product of the correction weights, the window signs, and the initial external phase factor from \hyperlink{subsection.9.4}{Section~9.4}. Fix the choice of terms and the integers at the correction points. Write $X_f=\Re Z$ and put $x=n+\alpha$ using the terminal characteristics. By Sections~9.4--9.6 the sum over the continuous coordinates is
+\[
+ \omega C_{\rm ext}\sum_{n\in\Z^h}
+  e(x^tX_f x/2+x^t\beta)\,
+  \ee^{-\pi\|y\|^2} F_{\mathbf0}(1). \tag{9.12a}\label{eq:9.12a}
+\]
+When $h=0$ the zero-dimensional lattice consists of one point, $\omega$ includes the entire phase factor after substitution, and $C_{\rm ext}=F_{\mathbf0}=1$. In every case a change of center only translates the lattice. The following estimates are uniform in this translation.
+
+The modulus of $C_{\rm ext}$ can be large. Multiplying its worst-case bound by a separate bound on the number of lattice points would weaken the estimate. We therefore control the product of this factor and the Gaussian mass of the dual lattice at each inversion.
+
+\subsection{A potential for inversion and Gaussian mass}
+
+A branch with $h$ continuous coordinates starts with
+$Z_0=X+\ii\diag(w_i^{-2})$, where $X$ is the corresponding principal submatrix.
+For the current $Z$, put $Y=\Im Z$, $\Lambda=Y^{1/2}\Z^h$ and
+$\Delta=\Lambda^*$. Here $\Lambda$ is local notation, independent of the
+relation lattice in \hyperlink{section.2}{Section~2}. We take covolumes, duals and orthogonal
+complements in the relevant real spans. Define
+\[
+ \theta_L(t)=\sum_{x\in L}\ee^{-\pi t\|x\|^2},\qquad
+ \mathcal P(\Delta)=\sqrt{\cv(\Delta)}\,\theta_\Delta(16).
+\]
+Poisson summation for the Gaussian gives
+$\theta_{L+x}(t)\le\theta_L(t)$, since the Fourier coefficients in the
+dual sum are positive. Unimodular changes of basis and integral shifts of
+the real part preserve $\mathcal P$.
+
+\paragraph{Inversion in the first coordinate.}
+Choose an HKZ basis as in \hyperlink{subsection.9.8}{Section~9.8}, with a shortest vector first,
+and center the real part. If $Y_{11}<1/2$, write $\zeta=Z_{11}$
+and let $J$ be the identity matrix with its first row replaced by the
+first row of $Z$. By \eqref{eq:9.3b} and \eqref{eq:9.4},
+\[
+ Y'^{-1}=J Y^{-1}J^*,\qquad
+ |C'_{\rm ext}/C_{\rm ext}|=|\zeta|^{-1/2},\qquad |\zeta|\le 2^{-1/2}.
+\]
+The last $h-1$ dual basis vectors have the same Gram matrix before and
+after inversion. Identify their two spans isometrically and denote the
+common sublattice by $L$. By the Schur complement, the distance of the
+first dual basis vector from the real span of $L$ is initially
+$s=1/\sqrt{Y_{11}}$ and becomes $u=|\zeta|s\ge1/s$.
+Partition each dual lattice into layers indexed by the first coordinate.
+Keeping only the zero layer in the denominator and bounding the mass
+of each shifted layer in the numerator by its centered mass, we obtain
+\[
+ \frac{\mathcal P(\Delta')}{\mathcal P(\Delta)}
+ \le\sqrt{u/s}\,\theta_{\Z}(16u^2)
+ \le\min(u,2^{-1/4})\theta_{\Z}(16u^2) <0.85 .
+\]
+Indeed, $u\theta_{\Z}(16u^2)=\theta_{\Z}(1/(16u^2))/4$ increases with
+$u$, whereas the other branch decreases. At their intersection the
+estimate $\theta_{\Z}(x)\le 1+2\ee^{-\pi x}/(1-\ee^{-\pi x})$ suffices.
+
+\paragraph{Cancellation of the covolume factors.}
+Write $W_\Pi=\prod_i w_i$ and let $\nu$ be the number of inversions.
+The ratio of covolumes gives $|C_{\rm ext}|^2=W_\Pi/\cv(\Delta)$.
+The initial dual lattice is $\diag(w_i)\Z^h$, with $w_i\ge1$.
+A second application of Poisson summation yields, for every shift $x$,
+\[
+ |C_{\rm ext}|\theta_{\Lambda+x}(1/16)
+ \le 4^h\sqrt{W_\Pi}\,\mathcal P(\Delta)
+ \le 0.85^\nu(4.001)^h W_\Pi . \tag{9.13}\label{eq:9.13}
+\]
+The first inequality uses
+$\theta_\Lambda(1/16)=4^h\cv(\Delta)\theta_\Delta(16)$.
+The second uses $\theta_{\Z}(16w_i^2)\le 4.001/4$.
+Thus we can bound the product without maximizing the prefactor and
+the Gaussian mass separately.
+
+\subsection{Stronger decay at the real endpoint}
+
+For the lattice tail it suffices to take $t=1$. Write the fine-scale
+factor as
+$v_j\int_{5/8}^{5/4}\ee^{\pi(1-a_j^2)v_j^2}\dd a_j$
+and the coarse-scale factor as
+$\int_{-\delta_j}^{\delta_j}\ee^{-2\pi b_jv_j-\pi b_j^2}\dd b_j$,
+where $\delta_j\le1/2$ and $a_j=1$ on the coarse coordinates.
+Set
+\[
+ D=\diag(a_j^2),\qquad A=I-D,\qquad
+ H=(I-TA)^{-1}T,\qquad k=(I-TA)^{-1}\mu .
+\]
+Completing the square gives
+\[
+ \LL\ee^{\pi v^t A v+2\pi u^t v}
+ =\det(I-TA)^{-1/2}\exp\{\pi(\mu^t A k+2u^t k+u^t H u)\}.
+\]
+Since $I-2T=MM^t$ is unitary, expanding $(I-2T)^*(I-2T)$ gives
+$T+T^*=2T^*T$. Write $R=I+AH$, so that $H=TR$. Then
+\[
+ R^*(T+T^*)R=R^*H+H^*R=H+H^*+2H^*AH=2H^*H .
+\]
+Moving the term containing $A$ to the right yields
+$(H+H^*)/2=H^*DH$. Hence $B_1=D^{1/2}HD^{1/2}$ satisfies
+$B_1^*B_1=(B_1+B_1^*)/2$, and taking norms gives $\|B_1\|\le1$.
+By \eqref{eq:9.9},
+\[
+ E=\|y\|^2-\Re(\mu^tAk)=k^*Dk\ge(25/64)\|y\|^2 .
+\]
+Indeed, $\|M^t A(2I-A)^{-1}M\|\le39/89$, so the Hermitian part of
+its Cayley transform is bounded below by
+$(1-39/89)/(1+39/89)=25/64$ times the identity.
+
+\paragraph{The linear term at the real endpoint.}
+Put $u_j=-b_j$ on coarse coordinates. On each fine coordinate, apply
+Cauchy's estimate for the derivative on $|u_j|=a_j/8$ and divide by
+$2\pi$. With $U=\sum_j|u_j/a_j|^2$, we have
+\[
+ |u^tHu|\le U,\qquad 2\Re(u^tk)\le E/8+8U.
+\]
+The first bound follows from $\|B_1\|\le1$ and the second from the
+weighted Cauchy inequality for $D^{-1/2}u$ and $D^{1/2}k$.
+Including the terminal Gaussian, the real part of the exponent divided
+by $\pi$ is therefore at most
+\[
+ -7E/8+9U-\sum_{\rm coarse} b_j^2 .
+\]
+For each coarse coordinate $9b_j^2-b_j^2\le2$, and the integration
+interval has length at most one. The contribution is at most $\ee^{2\pi}$.
+For a fine coordinate $9|u_j/a_j|^2=9/64$, and integration contributes
+$\int_{5/8}^{5/4}8/(2\pi a)\dd a$. The resulting factor is at most
+$\ee^{9\pi/64}8\ln2/(2\pi)<1.4$.
+Since $\|TA\|\le39/64$, the inverse square root of the determinant
+has modulus at most $(8/5)^h$. We conclude that
+\[
+ \ee^{-\pi\|y\|^2}|F_{\mathbf0}(1)|
+ \le 2^{10h}\ee^{-175\pi\|y\|^2/512}. \tag{9.14}\label{eq:9.14}
+\]
+Here $(1-1/8)(25/64)=175/512$ and $(8/5)\ee^{2\pi}<2^{10}$.
+This stronger estimate applies only to the all-zero state at the real
+endpoint. For the Taylor coefficients we continue to use \eqref{eq:9.7} on the
+complex disk.
+
+\subsection{Joint truncation and the volume of the original box}
+
+Let $\mathcal E$ index the coordinates assigned to correction points,
+with $d_i$ as in \hyperlink{subsection.9.2}{Section~9.2} and $y$ as in \eqref{eq:9.12a}.
+Enumerate correction points first, testing the partial sum after each
+coordinate. Then enumerate terminal lattice points within the remaining
+radius. Retain precisely the points satisfying
+\[
+ \boxed{\ 4\sum_{i\in\mathcal E}d_i^2+\tfrac54\|y\|^2\le\bs\ },\qquad
+ \bs=P_0+\lceil\log_2 V\rceil+15g+8 . \tag{9.15}\label{eq:9.15}
+\]
+Comparisons use squared distances only, so all quantities involved are rational.
+
+\paragraph{Total mass of discarded points.}
+In \eqref{eq:9.14} and the bounds for $E_s$, reserve the factors
+$\ee^{-\pi\|y\|^2/16}$ and $\prod_{i\in\mathcal E}\ee^{-0.11\pi d_i^2}$
+for summation. At every discarded point the remaining decay satisfies
+\[
+ \pi\left(0.89\sum_{i\in\mathcal E}d_i^2+\tfrac{143}{512}\|y\|^2\right)
+ >(\ln2)\bs ,
+\]
+since $\pi\min(0.89/4,143/(512\cdot1.25))>\ln2$.
+This also bounds all descendants of any node pruned during the
+enumeration of correction points. For a single coordinate,
+\[
+ \sum_{n\in\Z}\ee^{-0.11\pi d(n)^2}\le
+ 2(1+s/\sqrt{0.11})\le9N,\qquad
+ \sum_{\text{continuous terms}} w=W+\tfrac52(W-s)\le7N.
+\]
+For the first inequality, dominate the Gaussian at the nearer endpoint by
+the sum of the two endpoint Gaussians, center both sums, and compare the
+decreasing tails with integrals. By \eqref{eq:9.13}, a smoothed coordinate
+contributes at most $(9+7\cdot 4.001\cdot2^{10})N<2^{15}N$,
+while a directly enumerated coordinate contributes $N$. Absolute
+convergence permits summation coordinate by coordinate. The combined
+lattice and boundary tails are at most $2^{15g}V2^{-\bs}\le2^{-P_0-8}$.
+
+\paragraph{Coefficient tails at retained points.}
+By Cauchy's estimate applied to \eqref{eq:9.7}, the tail beyond degree $K_0$
+introduces a factor at most $10(11/10)^{-K_0}\le 2^{-\bs}$.
+Here $K_0=8(\bs+4)$, and the geometric series starts at $K_0+1$.
+We bound the remaining $\ee^{-\pi\|y\|^2/8}$ using \eqref{eq:9.13}.
+The same mass estimate gives a total Taylor error at most $2^{-P_0-8}$.
+Both error estimates are uniform in the shifts and include the cases
+where either the correction set or the continuous set is empty.
+
+\subsection{Counting accepted suffixes and rejected candidates}
+
+\paragraph{Blocks in the terminal lattice.}
+Enumerate the Gram--Schmidt coordinates in reverse order, writing $r_i$
+for their orthogonal lengths and $R^2\le4\bs/5$ for the squared radius.
+Fix an accepted suffix. If the first $k$ coordinates remain, choose
+$i$ with $r_i=\max_{j\le k}r_j$ and take the block $[i,k]$ of length
+$\ell=k-i+1$. Repeat on $[1,i-1]$. The first length of each block
+satisfies $r_i\ge r_1\ge1/\sqrt2$.
+
+Consider any accepted suffix of length $d$ within this block,
+$1\le d\le\ell$. For the purpose of counting, complete the remaining
+coordinates of the block in reverse order by nearest-integer rounding.
+Each new orthogonal component then has absolute value at most $r_j/2$.
+Triangularity preserves the components already chosen. Projected onto the
+orthogonal coordinate space of the block, all completed points lie in
+a ball of radius
+\[
+       \sqrt{R^2+(\ell-d)r_i^2/4}.
+\]
+The difference between completions of two distinct suffixes is a nonzero
+lattice vector after projection away from the first $i-1$ columns. It has
+no component beyond $k$. The HKZ property thus gives a separation of at
+least $r_i$. Comparing volumes of open balls of radius $r_i/2$ bounds the
+number of possible suffixes by
+\[
+ (1+\sqrt{\ell-d+4R^2/r_i^2})^\ell
+ \le (1+\sqrt{h+8R^2})^\ell .
+\]
+At any depth there are several complete blocks and at most one partial
+block. The block lengths used in the product of these bounds sum to at
+most $h$. Scanning outward in both directions from the center tests at
+most two additional rejected candidates per accepted parent. Including
+the root, the total number of nodes is at most
+\[
+ 3(h+1)(1+\sqrt{h+8R^2})^h
+ \le 3(h+1)(2.75\sqrt{\bs})^h . \tag{9.16}\label{eq:9.16}
+\]
+The last inequality uses $h\le\bs/15$ and $\bs\ge24$.
+Compute the intervals by rational $LDL^t$ factorization. Size reduction gives
+$|x_i|\le R/\sqrt{a_*}+\tfrac12\sum_{j>i}|x_j|+2$,
+so the integers tested also have polynomial bit length.
+
+\paragraph{Correction points.}
+Write $k'=|\mathcal E|$. For any subset of correction coordinates already
+chosen, group candidates by their nearer endpoint and bound the indicator
+of acceptance by $\exp(\pi g/4-\pi(g/\bs)\sum d_i^2)$.
+The integral estimate for the shifted one-dimensional Gaussian sum
+bounds the count at each depth by
+\[
+ \ee^{\pi g/4}\,[2(1+s_0\sqrt{\bs/g})]^{k'} .
+\]
+For each endpoint, enumerate in both directions within its assigned
+half-line. This requires at most four additional trials per parent.
+Multiplying the displayed bound by $5(g+1)$ covers the entire tree.
+
+\subsection{Finite precision and propagation of absolute errors}
+
+\paragraph{Deterministic evaluation of the constants.}
+The terminal real phase, $\mu$, $T$ and the squared lengths are exact
+rational or Gaussian rational data. At each leaf, treat the endpoint
+constants, $\pi$, $1/(2\pi)$, the square-root factors from inversion,
+the phase exponentials, the real Gaussian factors and the values of
+$\Phi$ in the point corrections as input constants. Their moduli are at
+most $2^{\poly(S)}$. \hyperlink{subsection.9.8}{Section~9.8} gives $|\zeta|\ge a_*$ at every
+inversion. For $w=-\ii\zeta$, use
+\[
+ d=\sqrt{(|w|+\Re w)/2},\qquad w^{-1/2}=(d-\ii\Im w/(2d))/|w|.
+\]
+The denominators are bounded below by $2^{-\poly(S)}$. Bisection for the
+square roots therefore requires only polynomially many guard bits.
+First reduce trigonometric phases exactly modulo~$1$. When
+$|x|\ge\sqrt{p'+2}$, approximate $\Phi(x)$ by $0$ or $1$ according to
+the sign of $x$, with error less than $2^{-p'-2}$. At retained points
+$\|y\|^2\le4\bs/5$. Evaluate the remaining elementary functions on
+arguments of polynomial magnitude by power series with factorial
+remainder bounds, integrating term by term for $\Phi$. For example,
+if $|z|\le A$ and $n\ge6A$, then
+$A^n/n!\le(\ee A/n)^n\le2^{-n}$. A further $O(p'+\log(2+A))$ terms
+suffice. For $\pi$ use Machin's formula
+$16\arctan(1/5)-4\arctan(1/239)$.
+Each constant can thus be evaluated to absolute error $2^{-p'}$
+in $\poly(S+p')$ bit operations.
+
+\paragraph{Precision required by the recurrence.}
+Round only the input constants and then use exact rational arithmetic.
+Enclose the individual coefficients of \eqref{eq:9.10}--\eqref{eq:9.12} to accuracy
+$2^{-p'}$ as well. Only $\poly(S)$ distinct values occur at a leaf,
+since the entries of $d$ and $A^j$ depend on a single coordinate.
+Choose a computable power of two $U\ge2$ bounding the moduli of all
+input constants and coefficients. Initialization, recurrence, summation
+and multiplication by the external factors can be organized in layers
+of additions and multiplications by a single input constant.
+Let $D_*$ be the depth and $W_*$ the maximum fan-in. The evaluation order
+above gives $D_*,W_*=\poly(S)$, although the time bound must account
+for all states. A preliminary pass through the rational data gives
+common bounds for $U,D_*,W_*$.
+
+Suppose that at some layer the moduli of the true and approximate
+values and $2^{p'}$ times the absolute error are all at most $A$.
+Since one factor in each product is an input constant, the error in
+a product is at most $[(U+1)A+A]2^{-p'}$. After adding up to $W_*$
+terms all three quantities are bounded by $4W_*(U+1)A$.
+Induction from the initial values gives the common bound
+$[4W_*(U+1)]^{D_*+1}$ at the last layer.
+Put $H=\lceil\sqrt{\bs}/2\rceil$ and
+$\bar R=\lceil\sqrt{4\bs/5}\rceil$. Counting from the two half-integral
+endpoints and using \eqref{eq:9.16}, we can bound the number of leaves by
+\[
+ M_*=(1+4s_0H+2\max_i J_i^+ +\max_i N_i)^g\,3(g+1)[10(g+\bar R)]^g .
+\]
+It therefore suffices to choose
+\[
+ p'=P_0+6+\lceil\log_2 M_*\rceil
+      +(D_*+1)\lceil\log_2(4W_*(U+1))\rceil .
+\]
+Use the common denominator $2^{p'+2}$ for the rounded constants.
+Each layer multiplies by at most one constant along a dependency path.
+The degree recurrence requires an additional factor $K_0!$ in the
+denominator. The bit length of the accumulated sum remains $\poly(S)$.
+
+Keep each division by $n+1$ exact, since the reciprocal has modulus
+at most one. Each such divisor occurs at most once along a dependency
+path, so a common denominator for all degrees at a leaf is
+$2^{(p'+2)(D_*+1)}K_0!$. Summing over the leaves exactly gives numerical
+error at most $2^{-P_0-6}$. Finally round the real and imaginary parts
+to $P_0+4$ fractional bits each. Including both tail errors of
+\hyperlink{subsection.9.11}{Section~9.11}, the total error is less than $2^{-P_0}$.
+
+\subsection{Completion of the proof of Theorem C}
+
+Let $\mathcal D$ index the directly enumerated coordinates. Partition the
+remaining coordinates into the correction set $\mathcal E$ and the
+continuous set $\mathcal H$. For a fixed partition choose the windows
+first. Reduction need only be performed once for the resulting lattice.
+Substitution on direct and correction coordinates changes only the
+linear and constant terms of the phase, so the reduced matrix can be
+reused. The bounds below allow a fresh reduction for each such choice.
+
+\paragraph{Cost for a fixed choice.}
+Put $h=|\mathcal H|$. Combining the cost and number of reductions from
+\hyperlink{subsection.9.8}{Section~9.8}, the entire lattice enumeration tree in \hyperlink{subsection.9.12}{Section~9.12}, and
+the recurrence and rounding at each terminal lattice point, we obtain
+the bit bound
+\[
+ \poly(S)\left[2^{O(h)}h^{h/(2\ee)}
+      +3^h\cdot3(h+1)(2.75\sqrt{\bs})^h\right]
+ \le \poly(S)(C_1\sqrt{\bs})^h .
+\]
+When $h=0$, take the cost to be polynomial. Here $h\le\bs$, both
+$\log q$ and $\log q_c$ are polynomially bounded, and the costs of
+successive lattice reductions add. A preliminary pass to choose common
+guard bits for all leaves costs at most one more pass of the same order.
+Alternatively, one may bound error amplification separately at each
+leaf and round its output to a common grid with
+$P_0+\lceil\log_2 M_*\rceil+8$ fractional bits.
+The additional error fits within the stated tolerance.
+
+\paragraph{Total cost.}
+Since $s_0\le 2\sqrt g$, the correction tree contributes at most
+$6\sqrt{\bs}$ per coordinate, with a single common factor
+$\ee^{\pi g/4}$ and a polynomial factor. Summing first over the choices
+of correction sets and windows gives
+\[
+ \poly(S)\ee^{\pi g/4}\prod_{i\in\mathcal D}N_i
+ \prod_{i\notin\mathcal D}
+ \left[6\sqrt{\bs}+(1+2J_i^+)C_1\sqrt{\bs}\right].
+\]
+The coordinate selection rule of \hyperlink{subsection.9.2}{Section~9.2} now gives \eqref{eq:9.1}.
+The polynomial degrees and the bases of the exponential factors can all
+be taken to be absolute constants. Internal nodes of the tree of
+coordinate choices, window generation and conversion of rational
+parameters contribute at most an additional polynomial factor.
+This proves {\hyperref[stmt:theoremC]{Theorem~C}}.\hfill\qedsymbol
+
+The estimate \eqref{eq:9.1} accounts for Gaussian tails and boundary corrections
+together. It avoids a product of counts of quadrature nodes over the
+coordinates. Each long coordinate may still contribute a factor
+$\sqrt{\bs}$, and the usual one-parameter recurrence at a single
+terminal lattice point still uses $3^h$ states.
+
+\subsection{Asymmetric divide and conquer in polynomial space}
+\label{stage:space}
+
+\begin{theoremF}\phantomsection\label{stmt:theoremF}
+Without any symmetry or rank assumption, the recurrence at one terminal
+lattice point can be evaluated in $6.55^h\poly(S)$ bit operations and
+$\poly(S)$ working space.
+\end{theoremF}
+
+This improves the $9^h$ exponential factor obtained by visiting all
+reachable endpoints separately. The usual recurrence with rolling
+arrays has the smaller time factor $3^h$.
+
+\begin{proof}
+Following the convention for the last degree in \hyperlink{subsection.9.7}{Section~9.7}, collect
+all coefficients of $F,m,N$ of degrees $0$ through $K_0$ for state
+$\sigma$ in a vector $v_\sigma$. The first two steps of the last
+iteration provide $m_{K_0}$ and $N_{K_0}$. Given the tables of the
+immediate successors, the recurrence gives the affine relation
+\[
+ v_\sigma=b_\sigma+\sum_{\sigma\to\tau}E_{\sigma\tau}v_\tau .
+\]
+An edge changes one zero entry to a specified $+$ or $-$.
+A derivative at a nonzero entry gives only terms in the same state.
+Thus, given the successor tables, we can eliminate earlier degrees
+of the current state in increasing order. Each step is linear in the
+earlier coefficients, and the initial values contribute to the constant
+vector. Evaluation at zero and at the standard basis vectors determines
+the matrices in $\poly(S)$ time and space.
+
+\paragraph{Two prescribed endpoints.}
+Let $L_{\sigma\tau}$ be the sum, over paths from $\sigma$ to $\tau$,
+of the products of their edge matrices in order from start to finish.
+For a reachable pair at distance $j\ge2$, where $j$ is the number of
+entries changed from zero to nonzero, put $r'=\lfloor j/2\rfloor$.
+Grouping paths by the intermediate state gives
+\[
+ L_{\sigma\tau}=
+ \sum_{\substack{\omega:\ d(\sigma,\omega)=r'\\ d(\omega,\tau)=j-r'}}
+ L_{\sigma\omega}L_{\omega\tau}.
+\]
+The sum runs only over reachable intermediate states from which $\tau$
+can be reached. The endpoint fixes the signs of the changed entries,
+so there are at most $\binom j{\lfloor j/2\rfloor}$ choices of positions.
+Each requires two subproblems of roughly half the length. At depth $l$
+the remaining distance is at most $\lceil j/2^l\rceil$, and the branching
+factor is at most $2^{1+\lceil j/2^l\rceil}$. Summing the exponents over
+the $O(\log(j+1))$ levels gives at most $2j+O(\log(j+1))$.
+The time bound is therefore $4^j\poly(S)$. At distance zero use the
+identity matrix and at distance one the edge matrix. Discard each
+intermediate matrix as soon as it is no longer needed.
+
+\paragraph{Cost of visiting every reachable endpoint.}
+Successive substitution of the affine relations terminates each path
+at a constant vector, so
+\[
+ v_\sigma=\sum_{\tau\ \text{reachable from }\sigma} L_{\sigma\tau} b_\tau .
+\]
+If $\sigma$ has $n$ zero entries, there are $\binom nj2^j$ endpoints at
+distance $j$. Summing the factors $4^j$ over all such endpoints gives
+$\sum_{j=0}^n\binom nj8^j=9^n$.
+
+\paragraph{A cut at an intermediate level.}
+For a state $\sigma$ with $n$ zeros, put $k=\lceil23n/40\rceil$.
+Solve directly for $n$ below a fixed constant.
+Grouping paths by their first arrival at level $k$ gives
+\[
+ v_\sigma=\sum_{d(\sigma,\tau)<k} L_{\sigma\tau} b_\tau
+            +\sum_{d(\sigma,\omega)=k} L_{\sigma\omega} v_\omega .
+\]
+Only the second sum requires recursive evaluation with a free endpoint.
+Up to a common polynomial factor, the cost for fixed endpoints is at
+most $\sum_{j=0}^k\binom nj8^j$. The $\binom nk2^k$ recursive calls
+each have $n-k$ zeros remaining.
+
+Put $\alpha=23/40$ and
+$c_\alpha=\alpha^{-\alpha}(1-\alpha)^{-(1-\alpha)}2^\alpha$.
+The binomial estimate
+$\binom nk\alpha^k(1-\alpha)^{n-k}\le1$ and $0\le k-\alpha n<1$
+give $O(c_\alpha^n)$ recursive calls. The ratio of consecutive terms
+$\binom nj8^j$ is $8(n-j)/(j+1)>1$ for sufficiently large $n$ and
+$j<k$. Hence the cost for fixed endpoints is
+$O(\poly(S)(c_\alpha 4^\alpha)^n)$.
+For an absolute constant $C_2$ and a fixed polynomial $P_2$, we obtain
+\[
+ T(n)\le P_2(S)(c_\alpha 4^\alpha)^n+C_2 c_\alpha^n T(n-k).
+\]
+Comparing integer powers using
+$c_\alpha^{40}=2^{23}(40/23)^{23}(40/17)^{17}$
+gives $c_\alpha 4^\alpha<6.54$ and $c_\alpha^{1/\alpha}<6.55$.
+Substitution of the induction bound $C_3 P_2(S)6.55^{n-k}$ shows that
+the recursive term is at most a fraction $C_2(c_\alpha/6.55^\alpha)^n$
+of the target bound. This fraction is less than one half for
+sufficiently large $n$. Increasing $C_3$ covers the other term and
+the finitely many smaller cases.
+
+\paragraph{Error and space.}
+Fix the rounded constants as in \hyperlink{subsection.9.13}{Section~9.13} and evaluate all affine
+maps and path matrices exactly over the Gaussian rationals. Use the
+same constants for evaluation at zero and at the standard basis vectors.
+The all-zero state then agrees exactly with the result of the rolling
+recurrence for the rounded constants. Consequently the same circuit of
+polynomial depth controls the error.
+
+For each local affine table we may use the common denominator
+$2^{(p^{\prime}+2)(D_*+1)}K_0!$ of \hyperlink{subsection.9.13}{Section~9.13}.
+Each matrix entry has polynomial bit length. Let $D$ be a common
+denominator for all matrices and constant vectors. Paths have length at
+most $h$, so $D^{h+1}$ is a common denominator for all path terms.
+The logarithm of the number of paths is $O(h\log(h+1))$. Expanding the
+internal indices of a matrix product gives at most $\poly(S)^{h+1}$
+terms, again adding only polynomially many bits. Traverse the recursion
+depth first, generating each intermediate state in turn and accumulating
+its contribution immediately. Both the stack space and the bit lengths
+are polynomial in $S$.
+\end{proof}
+
+The polynomial space bound concerns the calculation of coefficients at
+one terminal lattice point, with $S$ the input length of the general
+box sum. It gives no polynomial space bound in $b$ for an arbitrary HKZ
+routine, the full interpolation table, or the discrete logarithm
+algorithm as a whole.
+
+\subsection{Exact recovery modulo each auxiliary prime}
+\label{stage:round}
+
+\paragraph{Quadratic input phase.}
+In \eqref{eq:13}, first reduce the integral coefficients of $\tau P(w)$ modulo
+$\kappa$ in the basis $1,w_i,\binom{w_i}2,w_iw_j$.
+Write the reduced coefficients as $c_0,c_i,d_i,d_{ij}$, respectively,
+and set $d_{ji}=d_{ij}$. Supply {\hyperref[stmt:theoremC]{Theorem~C}} or {\hyperref[stmt:lemmaB]{Lemma~B.1}} with the phase
+\[
+ Q(w)=\tfrac12 w^t Xw+v^tw+c,\qquad
+ X_{ii}=d_i/\kappa,\quad X_{ij}=d_{ij}/\kappa\ (i\ne j),
+\]
+\[
+ v_i=(2c_i-d_i)/(2\kappa),\qquad c=c_0/\kappa .
+\]
+All denominators divide $2\kappa$. Reducing $X_{ii}$ alone modulo~$1$
+and dropping the integer part would ignore the factor $1/2$ in the
+quadratic term. An integral matrix shift of $X$ requires the update of
+the characteristics and the prefactor given in \hyperlink{subsection.9.4}{Section~9.4} or
+\hyperlink{subsection.B.3}{Appendix~B.3}.
+
+\paragraph{Final rounding.}
+Let $P_0=\lceil\log_2(32(1+\kappa\ell+|I'|))\rceil$ and
+$\eta_0=2^{-P_0}$. Compute each unit complex exponential in the first
+sum of \eqref{eq:13} with $\lceil\log_2(\kappa\ell)\rceil$ extra bits, then
+multiply by its integer weight and sum exactly. This gives error at
+most $\eta_0$. For the second sum, apply {\hyperref[stmt:theoremC]{Theorem~C}} or the independent
+{\hyperref[stmt:lemmaB]{Lemma~B.1}} at target precision $P_0$. Multiply and add the dyadic
+approximations exactly and divide exactly by $\kappa$.
+The absolute error of the average is at most
+$\eta_0(\kappa\ell+|I'|)+\eta_0^2<1/32$.
+Rounding the real part to the nearest integer therefore recovers the
+left-hand side of \eqref{eq:13} exactly. Reducing this integer modulo $\ell$
+gives the required residue of $Z$.
+
+\paragraph{From residues to elliptic nets.}
+The nonnegative integer $Z$ in \eqref{eq:12} is strictly smaller than the
+product of the chosen primes. It is therefore the least nonnegative
+representative given by the Chinese remainder theorem. Its reduction
+modulo $p$ is the value at one interpolation point. Rounding takes
+place independently at each point. The precision requirement thus
+does not grow with the number of interpolation points, signs or boxes.
+
+For each box, recover the polynomial of degree at most $D$ and reduce
+it in $\mathcal R$. For each fixed sign vector, add over the boxes
+and summands and multiply by $\Delta_x^R$ to obtain $G_\epsilon$.
+Recover the two blocks of coefficients using \eqref{eq:8} and \eqref{eq:7a}.
+For $\nu=0,1$ set
+\[
+ S_\nu(u)=\frac{1}{\Delta_x(1)^R}
+       \sum_S P_S^{(\nu)}(1)\prod_{i\in S}y(U_i)\ \in\F_p . \tag{14}\label{eq:14}
+\]
+By \hyperlink{section.4}{Section~4} these are precisely the two sums of {\hyperref[stmt:lemma1]{Lemma~1}}. Recover the
+least nonnegative solution by \eqref{eq:2a} and check it in the original group.
+The route through {\hyperref[stmt:lemmaB]{Lemma~B.1}} goes directly from \hyperlink{section.8}{Section~8} to \hyperlink{appendix.B}{Appendix~B}
+and then to this subsection, bypassing Sections~9.1--9.15.
+
+\section{Bit complexity of the reduction}\label{stage:cost}
+
+Put $B_*=b+m+2$. All exponents implicit in $B_*^{O(1)}$ are absolute constants. We retain the digit parameter $k_0\in\{2,4\}$ and the radix $B$ of \hyperlink{section.7}{Section~7}. Set
+\[
+ G_{\max}=(k_0/2)m+(4k_0+1)(m+1).
+\]
+Choose a common bound $R_0\ge 2$ in the sieve of \hyperlink{section.8}{Section~8} for $H$, the auxiliary primes and their number. Equations \eqref{eq:7}, \eqref{eq:11} and \eqref{eq:12} give the bounds in Table~\ref{tab:bitcost}.
+
+\begin{table}[htbp]
+\centering
+\caption{Upper bounds up to factors of $B_*^{O(1)}$. The last two rows refer to one scalar interpolation point of one box.}
+\label{tab:bitcost}
+\begin{tabular}{@{}lcc@{}}
+\hline
+Quantity & Basic ($k_0=2$) & Fast ($k_0=4$)\\ \hline
+$N$, $M_0$ & $L^4,\ L^2$ & $L^4,\ L^2$\\
+$B$, $U=A_g B^2$ & $L,\ L^2$ & $L^{1/2},\ L$\\
+$D=(N+1)U$ & $L^6$ & $L^5$\\
+$H$, $R_0$ & $L^2$ & $L$\\
+Calls to the box summation algorithm & $L^4$ & $L^2$\\
+Remaining cost of the integer lift & $L^6$ & $L^3$\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Cost at a scalar interpolation point}
+
+\paragraph{Size of a box summation problem.}
+An integer bound sufficient for all calls is
+\[
+\begin{aligned}
+ W_*&=64\big[1+\lceil\log_2 R_0\rceil+
+                G_{\max}(1+\lceil\log_2 B\rceil)\big]\\
+    &=O(b+m\log_2(m+2)).
+\end{aligned}
+\]
+Indeed, $\log_2 B\le(2/k_0)\log_2 L+O(\log_2(m+2))$ and
+$\log_2 L\le(b+O(1))/m+O(1)$. Since $\log_2|I'|\le g\log_2 B$, both the precision $P_0$ in \hyperlink{subsection.9.16}{Section~9.16} and the parameter $\bs$ in {\hyperref[stmt:theoremC]{Theorem~C}} are at most $W_*$. The size parameter $S$ for the rational phase and endpoints satisfies $S=B_*^{O(1)}$. Thus {\hyperref[stmt:theoremC]{Theorem~C}} costs at most $\mathcal L_* B_*^{O(1)}$ bit operations per call, where for an absolute constant $C\ge1$ we put
+\[
+ \mathcal L_*=\max_{1\le g\le G_{\max}}
+ \left[C\min\left\{B,\sqrt{W_*}\left(1+
+ \max\left(0,\left\lceil\log_2\frac B{\lceil\sqrt g\rceil}\right\rceil\right)\right)\right\}\right]^g .
+\]
+This bound also covers dimension zero. The constant $C$ absorbs the cost of lattice reduction, the state updates at each lattice point and the count of tree nodes, including rejected candidates. The use of {\hyperref[stmt:theoremF]{Theorem~F}} requires only an increase in $C$.
+
+\paragraph{Summing over auxiliary primes.}
+For each $\ell$, testing candidates for a generator and tabulating powers take $O(\ell^2)$ small-modulus operations. In \eqref{eq:13}, the first sums require a total of $O(\ell^2)$ evaluations of complex exponentials of modulus one. The second sums require at most $\ell$ calls to the box summation algorithm. Including trial division and the tests for bad primes, the cost is at most
+\[
+ (R_0^3+R_0^2\mathcal L_*)B_*^{O(1)}.
+\]
+The accumulated modulus in the Chinese remainder theorem (CRT) has $O(R_0\log R_0)$ bits. Ordinary multiplication and division, together with inversion modulo a small prime at each step, therefore suffice to keep the CRT cost within $R_0^3 B_*^{O(1)}$.
+
+\subsection{Preprocessing and reconstruction}
+
+\paragraph{Formal series.}
+Constructing the base points and directions takes a polynomial number of group and integer operations. Generate the coefficients of $\mathsf E_j$ through degree $N$ by divisor sums. Use Newton iteration with precision doubling for $(\lambda,q)$ and for each $z_i$. The constant term of the Jacobian is invertible, so cancellation of the linear error at least doubles the order of the remainder. For composition modulo $t^u$, use Horner's rule. Each of the positive and negative parts of $x_T$ takes $O(u)$ terms. First derivatives can be obtained by retaining one more coefficient before differentiation or by differentiating the defining expressions in parallel. Each round takes $O(u)\poly(m)$ multiplications and unit inversions of length $O(u)$. The same computation yields $y_i^+$.
+
+Including the construction and substitution of the two series $S_\eta^{\rm sq}$ of \hyperlink{section.6}{Section~6}, $J_0$, and all $T(z_i)$ and $T(z_i z_j)$, the basic version uses $N^3 B_*^{O(1)}$ bit operations. Inversion of a unit can be performed coefficient by coefficient. For each branch, combine bases as in \hyperlink{section.7}{Section~7}. The exponents have bit length $B_*^{O(1)}$, so binary powering costs a further $N^2 B_*^{O(1)}$ bit operations per box. \hyperlink{section.11A}{Section~11A} reduces preprocessing to $N^2 B_*^{O(1)}$ bit operations and the formation of the bases in a single box to $N B_*^{O(1)}$.
+
+\paragraph{Screening, interpolation and sign inversion.}
+In the basic version, Horner evaluation of the bases at $D+1+A_g(N+1)$ candidate points, including screening, costs
+\[
+ O\big((D+1+A_g(N+1))A_g(N+1)\big)
+\]
+field operations. For interpolation, first multiply all the linear factors. At each point divide the product by the corresponding linear factor and normalize. This takes $O((D+1)^2)$ field operations in total. In the fast version, screening and interpolation together cost $L^5 B_*^{O(1)}$ bit operations.
+
+The count in \hyperlink{section.7}{Section~7} includes all $2^s$ sign choices. After summing over the boxes, restore the factor $\Delta_x^R$ for each sign choice. Taking sums and differences for the two signs along each axis in \eqref{eq:8} costs $s2^s$ series additions and subtractions. At most $2^s\poly(m)$ multiplications and divisions by units precede the final reconstruction. Even ordinary arithmetic gives a bound of $2^{O(m)}L^8 B_*^{O(1)}$ bit operations.
+
+\paragraph{Additional costs of recovering the discrete logarithm.}
+All prefixes share the short-direction computations in \eqref{eq:4b}, whose cost was bounded in \hyperlink{section.5}{Section~5}. Equation \eqref{eq:4c} introduces only $\poly(m)$ fixed bases with low-degree exponents. The exponent in $Z_*(t)^n$ is affine, so $A_g,U,D$ do not increase. Rounding and CRT reconstruction are performed independently for each prefix. The precision is therefore independent of the number of rounds. Splitting and recombining the coefficient arrays requires only linear scans. Computing the full group order, handling the exceptional case in \hyperlink{subsection.1.3}{Section~1.3} and verifying the candidates all take $\poly(b)$ bit operations.
+
+\subsection{Total cost}
+Multiply the cost at a scalar point by $D+1$ for each expanded box. Over all prefixes, the number of such boxes is at most
+\[
+  \lceil\log_2 r\rceil\,md\,2^s(k_0/2)^m\,2\cdot4^{d-1}(5k_0)^d.
+\]
+Absorbing the $O(b)$ rounds into $B_*^{O(1)}$ and adding the costs above gives
+\[
+ T_{\rm HKZ}\le 2^{O(m)}B_*^{O(1)}
+  \left(L^{4+16/k_0}+L^{4+12/k_0}\mathcal L_*\right). \tag{15}\label{eq:15}
+\]
+The expression in parentheses is $L^{12}+L^{10}\mathcal L_*$ for the basic version and $L^8+L^7\mathcal L_*$ for the fast version. The factor multiplying the cost of a single box summation accounts only for the number of calls.
+
+\section{Proofs of the main theorems}
+
+\subsection{A uniform bound in growing dimension}
+
+\begin{proof}[Proof of {\hyperref[stmt:theoremA]{Theorem~A}}]
+\emph{Small fields and exactness.}
+Before the preprocessing in \hyperlink{section.5}{Section~5}, bound $A_g,U,D$ by setting $g=G_{\max}$. If $p<2s+3$ or if the inequality
+\[
+          p>D+\left(1+2g+\binom g2\right)(N+1)
+\]
+fails, check $[n]P$ in order for $0\le n<r$ and return the first solution or report that none exists. In either case $p\le L^6\poly(m)$, so the Hasse bound limits the bit cost of this fallback to $L^6 B_*^{O(1)}$. Otherwise, test field elements in order. The bound on the number of roots of a polynomial guarantees enough good points among the first $D+1+(1+2g+\binom g2)(N+1)$ candidates. \hyperlink{section.10}{Section~10} accounts for the pointwise tests in the basic version.
+
+{\hyperref[stmt:proposition]{Proposition~1}} and {\hyperref[stmt:lemma1]{Lemma~1}} give integer recovery for solvable inputs. Sections~4--7 and 9.16 establish the exactness of \eqref{eq:14}. Even when no solution exists and the cyclic subgroup representation \eqref{eq:3} is unavailable, the unit tests of \hyperlink{section.5}{Section~5} and the bounded finite computations are still defined. The final group check rules out a false positive.
+
+\emph{Uniformity in $m$.}
+Equation \eqref{eq:9.1} gives $\mathcal L_*\le B_*^{O(m)}$, since $W_*$ and $1+\log B$ are bounded by fixed powers of $B_*$ and $G_{\max}=O(m)$. Taking $k_0=2$ in \eqref{eq:15} gives an absolute constant $C_A$ such that for every $m\ge30$,
+\[
+               T_{\rm HKZ}(b,m)\le L^{12} B_*^{C_A m},
+               \qquad B_*=b+m+2 .                                \tag{16}\label{eq:16}
+\]
+This includes all digit boxes and sign choices. Since $L\le r^{1/m}+2\le3r^{1/m}$,
+\[
+ \log_2 T_{\rm HKZ}(b,m)\le
+       \frac{12}{m}\log_2 r+C_A m\log_2 B_*+12\log_2 3 .
+\]
+
+\emph{Choice of parameters.}
+Take $m=\max\{30,\lceil\sqrt{b/\log_2(b+2)}\rceil\}$. Equivalently, $m$ is the smallest integer at least $30$ such that $(b+2)^{m^2}\ge 2^b$. Integer comparisons determine $m$, and a binary search determines the smallest odd $L$ satisfying $L^m>r$. Both steps take polynomial bit time. Now $\log_2 r=b+O(1)$ and $\log_2 B_*=O(\log_2(b+2))$. The first two terms of the preceding bound are both $O(\sqrt{b\log_2(b+2)})$, proving \eqref{eq:1}.
+
+\emph{Leading term.}
+Put $u=\sqrt{b\log_2(b+2)}$. With this choice of parameters,
+$W_*=O(b)$, $\log_2 L\le(1+o(1))u$ and $1+\log_2 B=O(u)$. Consequently,
+\[
+ \log_2\mathcal L_*\le (10m+9)
+   \big(\log_2 b+\tfrac12\log_2\log_2(b+2)+O(1)\big)
+ \le(10+o(1))u .
+\]
+In \eqref{eq:15}, $\log_2(2^{O(m)}B_*^{O(1)})=o(u)$. Taking the larger of the two exponents gives
+\[
+ \log_2 T_{\rm HKZ}\le(\max\{12,10+10\}+o(1))u=(20+o(1))u .
+\]
+This asymptotic upper bound for the stated parameters leaves the lower-order terms and the range of practical applicability unquantified.
+\end{proof}
+
+\subsection{Fixed exponents using only LLL reduction}
+
+\begin{proof}[Proof of {\hyperref[stmt:theoremB]{Theorem~B}}]
+{\hyperref[stmt:lemmaB]{Lemma~B.1}} in \hyperlink{appendix.B}{Appendix~B} uses only classical LLL reduction with Lov\'asz parameter $3/4$. The appendix treats quadrature, truncation, bit lengths during reduction and rounding separately. In \eqref{eq:13}, each sum of the second kind costs $2^{O(g^2)}S^{O(g)}$ bit operations. Substitute this bound in the per-point calculation in \hyperlink{section.10}{Section~10}. Using $g=O(m)$, $D+1\le L^6\poly(m)$ and $R_0\le L^2 B_*^{O(1)}$ for the basic version, and including the small-field fallback and all branches, gives
+\[
+       T_{\rm LLL}(b,m)\le 2^{O(m^2)} L^{12} B_*^{O(m)}.           \tag{17}\label{eq:17}
+\]
+This argument is independent of \eqref{eq:16} and of HKZ reduction. With the parameters of {\hyperref[stmt:theoremA]{Theorem~A}}, the factor $2^{O(m^2)}$ in \eqref{eq:17} would preclude deducing \eqref{eq:1} from this estimate.
+
+For the basic version let $(a,m_0)=(12,30)$. \hyperlink{section.11A}{Section~11A} establishes the corresponding estimate for the fast version with $(a,m_0)=(8,20)$. The case $r=1$ is immediate, so take $x=\log_2 r\ge1$. From $p\le(\sqrt r+1)^2$ we have $b\le x+3$ and hence $B_*\le(m+6)x$. Substituting $L\le3r^{1/m}$ in the two bounds and increasing the absolute constant $C_0$ if necessary, we can write both as
+\[
+ T_{\rm LLL}(b,m)\le A_m\,r^{a/m}x^{u_m},
+ \qquad A_m=2^{C_0m^2},\quad u_m=C_0m .
+\]
+Given $\varepsilon>0$, fix an integer $m\ge m_0$ with $m>a/\varepsilon$ before reading the curve. Write $\delta=\varepsilon-a/m>0$. The function $x^{u_m}2^{-\delta x/2}$ attains its maximum on $x>0$ at $x=2u_m/(\delta\ln 2)$. Set
+\[
+ K_{m,\delta}= A_m\max\left\{1,
+       \left(\frac{2u_m}{\mathrm e\,\delta\ln 2}\right)^{u_m}\right\},
+ \qquad r_0=\left\lceil K_{m,\delta}^{\,2/\delta}\right\rceil .
+\]
+Then $T_{\rm LLL}\le K_{m,\delta}r^{\varepsilon-\delta/2}$ and, for $r\ge r_0$, we have $T_{\rm LLL}\le r^\varepsilon$. Choosing $m$ as a function of $\varepsilon$ alone proves the theorem.
+\end{proof}
+
+\paragraph{Dependence on $\varepsilon$.}
+For $m=\max\{m_0,\lceil2a/\varepsilon\rceil\}$ we have $\delta\ge\varepsilon/2$. If $0<\varepsilon\le1$, then $m=O(1/\varepsilon)$ and
+\[
+ \log_2 K_{m,\delta}=O(m^2+m\log_2(2+m/\delta))=O(\varepsilon^{-2}).
+\]
+In particular, it suffices to take
+\[
+          K_{m,\delta}\le2^{O(\varepsilon^{-2})},\qquad
+          r_0\le2^{O(\varepsilon^{-3})}.
+\]
+The absolute constant $C_0$ has not been optimized numerically. The threshold $r_0$ suffices to absorb the prefactor into the prescribed power of $r$. It gives no estimate of the onset of a practical speedup.
+
+\sectionfast{Fast polynomial arithmetic and a finer digit expansion}\label{stage:fast}
+
+Take any integer $m\ge20$. In \hyperlink{section.7}{Section~7} set $k_0=4$ and $B=B_1$. In the second digit expansion each original digit occupies at most two digits. The indices of $T$ and of its square each require at most four digits, and the two branches of the quotient require at most ten and thirteen digits, respectively. From $B_1\le L^{1/2}\poly(m)$ we obtain $D\le L^5\poly(m)$ and $R_0\le LB_*^{O(1)}$. We now give the fast arithmetic estimates used in \eqref{eq:15} and prove
+\[
+ \begin{aligned}
+ T_{\rm HKZ}(b,m)&\le L^8 B_*^{O(m)},\\
+ T_{\rm LLL}(b,m)&\le 2^{O(m^2)} L^8 B_*^{O(m)} .
+ \end{aligned}                                                    \tag{18}\label{eq:18}
+\]
+
+\begin{proof}[Proof of \eqref{eq:18}]
+\emph{Multiplication, division and formal substitution.}
+Represent coefficients of polynomials of length at most $n$ over $\F_p$ by their least nonnegative residues. Pack the coefficients in blocks of $\lceil\log_2(np^2+1)\rceil$ bits each. Each convolution coefficient is strictly less than the block radix. Fast integer multiplication~\cite{ref11}, followed by unpacking and reduction modulo $p$ of each coefficient, takes $n(b+\log(n+2))^{O(1)}$ bit operations. The iteration $V\mapsto V(2-UV)$ doubles the precision of an inverse of a unit $U$. Division by a monic polynomial reduces to coefficient reversal and truncated inversion. Remainders have the same cost bound. Consequently, all rounds in the formal computation of \hyperlink{section.10}{Section~10} together cost $N^2 B_*^{O(1)}$ bit operations, including the at most quadratic cost of generating coefficients in \hyperlink{section.6}{Section~6}. Combining like bases in a box requires only a polynomial number of operations on series of length $N+1$.
+
+\emph{Simultaneous evaluation and interpolation.}
+For at most $D+1+A_g(N+1)$ distinct candidate points, construct a balanced product tree with leaves $X-t_j$. Pass remainders down the tree to evaluate all bases at the leaves. After screening, rebuild the tree on $D+1$ good points, denote its root polynomial by $M$, and evaluate $M'(t_j)\ne0$ at the leaves. Initialize each leaf with the desired scalar value divided by $M'(t_j)$. At each internal node multiply each child's result by the polynomial of the other subtree and add the two products. The root gives the Lagrange interpolation polynomial. With total length $O(D+1)$ per level and logarithmically many levels, the total cost is $L^5 B_*^{O(1)}$ bit operations. See~\cite{ref6}.
+
+When the field is too small, the criterion in \hyperlink{section.11}{Section~11} now implies $p\le L^5\poly(m)$, which covers the cost of the fallback as well. Applying {\hyperref[stmt:theoremC]{Theorem~C}} in \eqref{eq:15} gives the first line of \eqref{eq:18}. Independently, replacing {\hyperref[stmt:theoremC]{Theorem~C}} by {\hyperref[stmt:lemmaB]{Lemma~B.1}} in the per-point estimate of \hyperlink{section.10}{Section~10} gives $2^{O(m^2)}L^3 B_*^{O(m)}$ bit operations per point. Multiplication by the number of points proves the second line.
+\end{proof}
+
+\subsection{Dimension and number of branches}
+
+Before combining squares, each summand has $2d-1$ explicit indices from $T$ and at most $3d$ further indices from the quotients. With a uniform digit width and separate truncation of these indices, the bounds are $m+4(5d-1)$ digits in the basic version and $2m+4(2d-1)+16d$ digits in the fast version. Substituting $d\le m+1$ gives Table~\ref{tab:branches}. The separate counts refer to the expansions before combining squares and applying the product truncation of \hyperlink{section.7}{Section~7}.
+
+\begin{table}[htbp]
+\centering
+\caption{Dimension and branch counts. The bound for boxes per prefix is divided by $md\,2^s$.}
+\label{tab:branches}
+\begin{tabular}{@{}lcc@{}}
+\hline
+Quantity & Basic version & Fast version \\ \hline
+Free indices, separate & $m+5d-1$ & $m+5d-1$\\
+Free indices, combined & $m+4d$ & $m+4d$\\
+Dimension bound, separate & $21m+16$ & $26m+20$\\
+Dimension bound, combined & $10m+9$ & $19m+17$\\
+Branches per square & $4$ & $4$\\
+Branch bound per quotient & $10$ & $20$\\
+Boxes per prefix, scaled & $2\cdot4^{d-1}10^d$ & $2^{m+1}4^{d-1}20^d$\\
+Dimension at minimum $m$ & $m=30:\ 646\to309$ & $m=20:\ 540\to397$\\
+\hline
+\end{tabular}
+\end{table}
+
+The four branches of a square include the parity choice. Although each $S_\eta^{\rm sq}$ can be reused across all boxes, its two possible values must be accounted for in the branch weights. Product truncation limits the two indices occurring as a product in the second quotient term to a total of $2k_0+1$ digits and introduces $k_0$ ranges.
+
+\subsection{Examples of fixed exponents}
+
+To obtain $O_\varepsilon(r^\varepsilon)$, it suffices to take $m\ge30$ with $m>12/\varepsilon$ in the basic version, or $m\ge20$ with $m>8/\varepsilon$ in the fast version. Table~\ref{tab:exponents} uses $s\le3m+1$. Its first group of columns sets $a/m=\alpha$. The second leaves a strict margin in the exponent to absorb logarithmic factors.
+
+\begin{table}[htbp]
+\centering
+\caption{Parameters for two fixed exponents. Primes distinguish the choices that give the stated big-O bound.}
+\label{tab:exponents}
+\begin{tabular}{@{}lcrrrrrr@{}}
+\hline
+& &\multicolumn{3}{c}{$r^{\alpha+o(1)}$}&\multicolumn{3}{c}{$O(r^\alpha)$}\\
+\cline{3-5}\cline{6-8}
+Version & $\alpha$ & $m$ & $s_{\max}$ & $g_{\max}$ & $m'$ & $s'_{\max}$ & $g'_{\max}$\\ \hline
+Basic & $1/3$ &36 &109 &369 &37 &112 &379\\
+Basic & $1/4$ &48 &145 &489 &49 &148 &499\\
+Fast & $1/3$ &24 &73 &473 &25 &76 &492\\
+Fast & $1/4$ &32 &97 &625 &33 &100 &644\\
+\hline
+\end{tabular}
+\end{table}
+
+For a fixed exponent, the fast version lowers $m$ and the bound on the number of sign choices, while increasing the dimension bound for a box. Since \eqref{eq:15} also involves $\mathcal L_*$, all the branches and the preprocessing cost, these counts alone do not predict running times.
+
+\resumesections
+\section{Algebraic and numerical checks}\label{stage:test}
+
+\subsection{Translation multipliers and prefix moments}
+
+For each row of Table~\ref{tab:curves} take $L=3,5$ in turn and choose the least positive integer $m$ with $L^m>r$. For each $1\le k<o$ set $Q=[k]P$ and check every $0\le n<r$. The small parameters here serve only to test algebraic identities. To fix the signs of the representatives, list the points $[L^i]P$ in increasing order of $i$, then the points $[L^j]Q$ in increasing order of $j$, retaining the first representative of each class up to sign. The known small integers $u_i$ give reference values via \eqref{eq:3}.
+
+\begin{table}[htbp]
+\centering
+\caption{Curves $y^2=x^3+Ax+B$ and base points for the algebraic checks. The orders of $P$ and the full group are $o$ and $r$, respectively.}
+\label{tab:curves}
+\begin{tabular}{@{}rrrcrr@{}}
+\hline
+$p$ & $A$ & $B$ & $P$ & $o$ & $r$\\ \hline
+7&0&1&$(1,3)$&6&12\\
+11&1&7&$(1,3)$&5&15\\
+13&0&2&$(1,4)$&19&19\\
+17&0&1&$(6,8)$&18&18\\
+19&2&9&$(0,16)$&23&23\\
+23&0&1&$(1,5)$&12&24\\
+29&0&1&$(7,5)$&30&30\\
+53&0&1&$(11,22)$&54&54\\
+\hline
+\end{tabular}
+\end{table}
+
+All $318$ pairs of target and radix were solvable by construction, with $k\ge p$ in $26$ cases. All $31\,588$ translation multipliers $\gamma_i$ obtained from short relations agreed with the one-dimensional translation formula. Of the $10\,540$ kernel values computed by \eqref{eq:5}, $366$ were nonzero. All values agreed with {\hyperref[stmt:proposition]{Proposition~1}}. The tests covered $1\,278$ prefixes and recovered the least solution in all $318$ cases.
+
+For $312$ kernel values at least one intermediate point satisfied $W_h=\OO$ with $1\le h<d$. This happened at one position for $250$ values and at two positions for $62$ values, giving $250+2\cdot62=374$ occurrences counted with multiplicity.
+
+\paragraph{Effect of the translation multipliers.}
+In the first row of Table~\ref{tab:curves}, take $P=Q$, $L=3$ and $n=0$. Then $r=12=0+3+9$, the base points are $P,[3]P$, and $(\gamma_0,\gamma_1)=(1,6)$. The three summands of \eqref{eq:5} are $(0,5,2)$ and sum to zero in $\F_7$. Omitting the multipliers gives $(0,5,5)$, whose sum is $3\bmod7$. Over all tests in the table this omission produced $7\,972$ false positives.
+
+\paragraph{Cancellation over the full interval.}
+For a separate example, take $p=7$, $E:y^2=x^3+x+4$, $P=(4,4)$ and $Q=(6,4)=[3]P$. Here $o=5$ and $r=10$. With $L=3,m=3$, the only nonzero kernel values are $K_3=3$ and $K_8=4$, so $S_0(10)=0$. In {\hyperref[stmt:lemma1]{Lemma~1}} both moments vanish at $u=2$. At $u=4$ they are $(3,2)$, giving the ratio $3\bmod 7$ and recovering $k=3$. This example is excluded from the preceding counts.
+
+\paragraph{Full intervals for prime-order groups.}
+For the rows $p=13,19$ we also used $u=r$ on the $36$ and $44$ solvable inputs, respectively. These $80$ cases are included in the $318$ above. Each had exactly one nonzero kernel value. The ratio of the moments had two integer representatives in $[0,r)$ in $36$ cases ($22$ and $14$ in the respective rows), and one representative in all other cases. Checking the candidates gave the unique solution each time.
+
+\paragraph{A nonzero solution with vanishing first moment.}
+In the third row take $Q=(4,12)=[13]P$ and $L=3$. Both moments vanish at $u=2,4,8$. At $u=16$ we obtain $(S_0,S_1)=(9,0)$. The previous endpoint was $a=8$, so
+\[
+                  k=8+[0-8]_{13}=13 .
+\]
+Taking only the least nonnegative representative of the ratio would give $0$. Equation \eqref{eq:2a} selects the unique representative $13$ in $[8,16)$. {\hyperref[stmt:corollaryA]{Corollary~A.1}} also applies, so one may instead compute the moments on the full interval and verify the two candidates $0,13$.
+
+\subsection{Logarithmic differentials and local expansions}
+
+\paragraph{Logarithmic differentials.}
+Take the four tuples $(p,A,B,P)$ given by
+\[
+ (11,1,5,(0,4)),\quad (13,1,6,(2,4)),\quad
+ (17,1,3,(2,8)),\quad (19,0,10,(1,7)).
+\]
+All four groups have order $p$. Summing slopes over successive additions as in \hyperlink{subsection.1.3}{Section~1.3} gave $\ell(P)=7,7,2,16$, respectively. The equality $\ell([j]P)=j\ell(P)$ held for every residue $j$ in each group.
+
+\paragraph{Simultaneous recovery of two coefficient blocks.}
+For the curve with $p=19$ in Table~\ref{tab:curves}, take $U_1=P$, $U_2=[3]P$, nodal parameters $(2,4)$ and the short relation $\lambda=(-3,1)$. Sign inversion over four branches along the line of \hyperlink{section.4}{Section~4}, using \eqref{eq:9} modulo $t^{71}$, gave
+\[
+ F_{(-2,1)}=3,\quad F_{(-3,2)}=8,\quad F_{(-1,1)}=12 .
+\]
+By \eqref{eq:4b}, $c(\lambda)=5$, $\chi(\lambda,e_1)=12$ and $\chi(\lambda,e_2)=13$. The one-dimensional representation independently gave each of these values.
+
+Write $v_n=(n_0-1,n_1-1)$, where $n_0,n_1$ are the two least significant ternary digits of $n$. For the test summand $A_n=c(n\lambda)\chi(n\lambda,v_n)F_{v_n}$, use the weight $(1+t^{35})^n$ to recover both moments at once. The directions of the net values to be expanded have norm at most $3$. Multiplication by the common factor $\Delta_x^9$ gives weight at most $2\cdot9+3\cdot9-1=44$, so the coefficient polynomials have degree at most $22<35$. The results in Table~\ref{tab:moments} agree with direct summation. This test checks the combination of \eqref{eq:4b}, \eqref{eq:7a} and \eqref{eq:8}. The test summand is simpler than the full kernel \eqref{eq:5}.
+
+\begin{table}[htbp]
+\centering
+\caption{Moments recovered from the two coefficient blocks over $\F_{19}$.}
+\label{tab:moments}
+\begin{tabular}{@{}lrrrrrr@{}}
+\hline
+Prefix endpoint $u$ & 2 & 4 & 8 & 16 & 20 & 23\\ \hline
+$\sum_{n<u} A_n$ & 3 &5 &17 &3 &13 &15\\
+$\sum_{n<u} nA_n$ &4 &9 &9 &5 &10 &13\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Targets outside the subgroup generated by the base point}
+
+For the two curves with $p=11,23$ in Table~\ref{tab:curves}, we enumerated multiples of $G$ and $P$ to verify $\ord(G)=r$ and $P=[t]G$ with the data in Table~\ref{tab:nosolution}. For every $Q\in E(\F_p)\setminus\langle P\rangle$ we used both $L=3$ and $L=5$. These $44$ unsolvable instances were counted separately.
+
+\begin{table}[htbp]
+\centering
+\caption{Checks on unsolvable inputs. Each target was paired with two radices.}
+\label{tab:nosolution}
+\begin{tabular}{@{}rcrrrrrrr@{}}
+\hline
+$p$ & $G$ & $t$ & $r$ & $o$ & Targets & Pairs & Kernel values & Prefixes\\ \hline
+11 & $(5,4)$   & 3 & 15 & 5  & 10 & 20 & 300 & 80\\
+23 & $(13,17)$ & 2 & 24 & 12 & 12 & 24 & 576 & 120\\ \hline
+\multicolumn{5}{@{}l}{Total} & 22 & 44 & 876 & 200\\
+\hline
+\end{tabular}
+\end{table}
+
+Since $Q\notin\langle P\rangle$, the reference calculation used $G$, a generator of the full group, as the base point in \eqref{eq:3}, writing each $U_i$ as a known multiple of $G$. The kernel itself was constructed from the original points $P,Q$. Computing the translation multipliers from short relations and evaluating \eqref{eq:5} term by term gave zero at all $876$ indices. The prefix endpoints for the two rows were $(2,4,8,15)$ and $(2,4,8,16,24)$, respectively. Both moments vanished on all $200$ prefixes. In each case the rule of \hyperlink{subsection.1.2}{Section~1.2} reported no solution at $u=r$.
+
+The tests covered kernel evaluation and termination for these two cyclic groups only. They did not cover noncyclic groups, preprocessing failures or a complete run of the algorithm without the fallback. The argument in \hyperlink{section.11}{Section~11} for general unsolvable inputs does not require the kernel to vanish identically.
+
+\subsection{Theta transformations and digit partitions}
+
+The remaining tests are independent of the kernel. They concern theta transformations, digit partitions, the treatment of squares, product truncation, reconstruction from auxiliary primes and the one-parameter recurrence. The absolute error bounds in \hyperlink{section.9}{Section~9} are independent of the observed discrepancies.
+
+\paragraph{Phase in the centering of characteristics.}
+Take $Z=\ii$ and $\alpha=1/4$. Replacing $\beta=3/4$ by $-1/4$ multiplies each summand by $e(-(n+1/4))=-\ii$. The external multiplier must therefore be $\ii$, as prescribed by the minus sign in \eqref{eq:9.3a}. Using $-\ii$ externally would negate the result. The original value is nonzero because
+\[
+ \sum_{n\ne0}\exp(-\pi(n+1/4)^2)
+ \le \frac{2\exp(-9\pi/16)}{1-\exp(-\pi)}<\exp(-\pi/16).
+\]
+
+\paragraph{Digit and transformation checks.}
+For all $9\,584$ pairs with $3\le L\le33$ odd and $1\le r\le599$, we checked reconstruction from the signed expansion, the length bound and the multiplicity of coverage by the ordinary digit boxes. In a separate check we took
+\[
+ Z=\begin{pmatrix}1/3+2\ii/5&1/5+\ii/9\\1/5+\ii/9&-1/4+7\ii/6\end{pmatrix},
+ \quad\alpha=(1/4,-5/9)^t,\quad \beta=(3/4,1/7)^t .
+\]
+With each coordinate truncated to $-17,\ldots,17$ and with $65$ decimal digits of working precision, we compared both sides of the centering, translation and basis change formulas and of \eqref{eq:9.3b}. The first three comparisons used, respectively,
+\[
+ a=(0,1)^t,\quad b=(-1,0)^t,\qquad
+ H=\begin{pmatrix}1&2\\2&-3\end{pmatrix},\qquad
+ U=\begin{pmatrix}1&1\\0&1\end{pmatrix}.
+\]
+All four absolute discrepancies were below $10^{-56}$.
+
+\subsection{Coefficient checks and the effect of padding}
+
+\paragraph{Exact coefficients.}
+In $\Z[q,z,z^{-1}]/(q^{N+1})$, cancel the common factor $J_0^{-6}$ in \eqref{eq:10a} and compare the coefficients from the double sum and the combined formula term by term. The truncation orders were
+\[
+\begin{gathered}
+ 0,1,2,3,6,15,16,17,40,41,64,65,70,71,72,73,\\
+ 127,255,256,511,1023,2047 .
+\end{gathered}
+\]
+For $H_0$ we compared the original rectangle with the ranges in \eqref{eq:10b}, checking both the coefficients and the triples $(h,j,h(h+1)/2+hj)$ satisfying $h(h+1)/2+hj\le N$. With $L=3$ and $k_0=2,4$, all $22$ square checks and $44$ range checks agreed. For the first $16$ orders we also verified $V(z)[1+(1-z)H_0(z)]=1$ coefficient by coefficient and checked the change of variables for the triangular domain.
+
+\paragraph{Sizes of the index sets.}
+The original rectangle has $M_0(N+1)$ points. Table~\ref{tab:padding} gives the size of its intersection with the union of the ranges in \eqref{eq:10b}. To limit the number of boxes, \hyperlink{section.7}{Section~7} uses the full digit ranges, whose total size is
+\[
+ \sum_{i=1}^{k_0}(B^i-B^{i-1})B^{2k_0-i+1}=k_0(B-1)B^{2k_0}.
+\]
+For example, when $N=70$ the full ranges in both versions exceed the original rectangle in size. The saving is in the total number of digits representing the two indices. A lower box dimension can coexist with more padded candidates on a finite input.
+
+\begin{table}[htbp]
+\centering
+\caption{Sizes before and after partitioning. The last column counts the pairs $(h,j)$ of degree at most $N$.}
+\label{tab:padding}
+\begin{tabular}{@{}rrrrrrr@{}}
+\hline
+$N$ & $k_0$ & $B$ & Rectangle & Intersection & Full ranges & Retained\\ \hline
+70 &2&4&994&917&1536&181\\
+70 &4&2&994&693&1024&181\\
+2047 &2&9&135168&58666&104976&8674\\
+2047 &4&3&135168&39226&52488&8674\\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{From scalar values to interpolation.}
+Take $p=101$, $N=2$ and $I'=[0,3)\cap\Z$. Use exponents $1,n,\binom n2$ in \eqref{eq:11}, with first two bases $1+2t+t^2$ and $t+3t^2$. For the third base use either $2+3t+t^2$ or the representative $t^3$ of the zero class. Here $D=81$ and $H=193$. For each choice take $82$ good points and evaluate the sums in \eqref{eq:13} by direct enumeration of the short axis with $65$ decimal digits of working precision. All $5\,476$ rounding operations over auxiliary moduli were correct. CRT reconstruction and interpolation gave coefficient vectors $(1,3,8)$ and $(1,3,6)$ modulo $t^3$, respectively, in agreement with direct expansion.
+
+\subsection{The one-parameter recurrence and joint truncation}
+
+\paragraph{Complex recurrence at one point.}
+Take $y=(1/3,-2/5)^t$, an endpoint difference on the first axis and the coarse window with $\delta=1/3$ on the second. In both examples we computed $F_{\mathbf0}(1)$ using nine states, omitting the external Gaussian factor. Put
+\[
+ M_1=\tfrac12\begin{pmatrix}1+\ii&1-\ii\\1-\ii&1+\ii\end{pmatrix},
+ \quad M_2=\ii I,\quad T_j=(I-M_j M_j^t)/2 .
+\]
+In the first example the reference value was computed by direct quadrature of
+\[
+ \int_\RR\ee^{-\pi x^2}H_{\mathbf0}(M_1 y+wx)\dd x,
+ \qquad w=(1,-1)^t/\sqrt2 .
+\]
+In the second, $T_2=I$ and the reference value was the product of two one-dimensional integrals. Both computations used the trapezoidal rule on $[-22,22]$ with step $1/16$ and $130$ decimal digits of working precision. Table~\ref{tab:recurrence} gives the absolute discrepancies.
+
+\begin{table}[htbp]
+\centering
+\caption{Absolute differences between the truncated recurrence and reference quadrature.}
+\label{tab:recurrence}
+\begin{tabular}{@{}rcc@{}}
+\hline
+Highest degree & First example & Second example \\ \hline
+32 & $1.53\times10^{-9}$ & $5.01\times10^{-6}$\\
+64 & $3.95\times10^{-17}$ & $5.93\times10^{-10}$\\
+128 & $1.79\times10^{-32}$ & $1.33\times10^{-17}$\\
+256 & $1.45\times10^{-63}$ & $4.85\times10^{-31}$\\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Algebraic check of {\hyperref[stmt:theoremF]{Theorem~F}}.}
+Over $\F_{1000003}$ treat $2\pi$ and the initial values as formal constants, and work through degree $5$. For $h=1,2,3,4$, set $T_{ij}=1+ij+17{\bf1}_{i=j}$ and $\mu_i=i/(2i+1)$, starting the indices at $1$. Alternate fine and coarse axes, with respective initial values $(0,1,1)$ and $(7,11,11)$. Set $\delta=1/3$ for the coarse axes and substitute $13$ for $2\pi$. The coefficient-by-coefficient update and the asymmetric divide-and-conquer procedure agreed on all $264$ entries of the root states. This checks only the affine expansion.
+
+\paragraph{Exact counts at fixed precision.}
+Use $I=[0,2048)^g\cap\Z^g$, $Q(n)=\sum_i n_i/5$ and $P_0=24$. On each axis take $s_0=2$ and $J=10$. Both truncation rules use the same $\bs,K_0$. For comparison with \eqref{eq:9.15}, the separate rule imposes $d_i\le\lceil\sqrt{\bs}/2\rceil$ on each correction coordinate and $\|y\|^2\le4\bs/5$. A branch specifies all windows and correction integers. The retained point count includes cases in which all coordinates are fixed.
+
+\begin{table}[htbp]
+\centering
+\caption{Branch and point counts for separate and joint truncation.}
+\label{tab:joint}
+\begin{tabular}{@{}rrrrrr@{}}
+\hline
+& & \multicolumn{2}{c}{Branches} & \multicolumn{2}{c}{Retained points}\\
+\cline{3-4}\cline{5-6}
+$g$ & $\bs$ & Separate & Joint & Separate & Joint \\ \hline
+2&84 &3721&2977&4340&3012\\
+3&110 &328509&184053&432568&187816\\
+4&136 &22667121&12521457&35014688&12240544\\
+\hline
+\end{tabular}
+\end{table}
+
+Each continuous coordinate undergoes exactly one inversion in this example. After multiplying the budget by $80$, a correction point contributes $20(2j+1)^2$, with four choices for each nonnegative $j$. At fine scale $l$ a lattice point contributes $25\cdot4^l(5n-1)^2$, with two choices of endpoint. At the coarse scale the nearest distance is $2048/5$, so no point passes the test. Convolving the resulting integer frequencies across axes, with all multiplicities retained, gives Table~\ref{tab:joint}. This calculation did not run the recurrence at every lattice point or combine interpolation, lattice reduction and CRT reconstruction in a complete ECDLP computation. The numerical discrepancies and counts are not timing measurements.
+
+\section*{Scope of the results}
+\phantomsection\addcontentsline{toc}{section}{Scope of the results}
+{\hyperref[stmt:theoremA]{Theorem~A}} bounds the bit complexity in terms of the field size.
+{\hyperref[stmt:theoremB]{Theorem~B}} uses the order of the full group. The arguments give
+no corresponding uniform bound solely in terms of the order of the
+input point. In particular, the simplification in {\hyperref[stmt:corollaryA]{Corollary~A.1}}
+removes repeated prefix computations but leaves the leading
+asymptotic estimate unchanged. The checks in \hyperlink{section.12}{Section~12} test local
+identities, integer recovery and termination on small inputs. They
+do not establish a finite-size crossover with other algorithms.
+
+\paragraph{Provenance and use of AI.}
+This preprint develops an earlier Chinese-language research manuscript.
+OpenAI's ChatGPT and Codex were used extensively in mathematical
+exploration, drafting and checking arguments, preparing and reviewing
+small examples, searching the literature, and producing the English
+text and its \LaTeX{} source. The arguments are presented for scrutiny.
+The manuscript has not undergone independent peer review or
+end-to-end formal verification.
+
+\appendix
+
+\section{An independent integrality argument via the nodal parameters}
+\label{stage:appA}
+
+We give a second proof of the ring membership assertion in \hyperlink{section.3}{Section~3}.
+The starting points are the complex $\sigma$-quotient and the analytic
+derivation of \eqref{eq:9} in characteristic zero in \hyperlink{section.5}{Section~5}. For
+$\|v\|_\infty\le J$, put $D=\Delta_x^{J^2}\Psi_v$. We claim that
+$D\in\mathcal B$. The case $v=0$ is immediate.
+
+\begin{proof}
+We first obtain a universal expression with coefficients in
+$\mathbb Q[A,B]$, then exclude all prime divisors greater than $3$
+from its denominators.
+
+\paragraph{Rational coefficients.}
+On each smooth complex fiber the $\sigma$-quotient is meromorphic on
+the product of the curves, hence rational by projectivity. The local
+pole calculation in \hyperlink{section.3}{Section~3} shows that $D$ has no poles along any
+prime divisor on the affine part. The latter is smooth and therefore
+normal, so $D$ is regular there. It has a unique polynomial expression
+in the $x_i,y_i$ of degree at most one in each $y_i$. Along the divisor
+at infinity in the $i$th factor its pole order is at most
+\[
+             2(s-1)J^2+\max(\alpha_i(v),0)\le(3s-2)J^2 .
+\]
+With local parameter $u_i$ at the identity we have
+$x_i=\wp(u_i),\ y_i=-\wp'(u_i)/2$. The leading term of
+$x_i^a y_i^\epsilon$ is $u_i^{-2a-3\epsilon}$, and the pole orders for
+$a\ge0,\epsilon\in\{0,1\}$ are pairwise distinct. Thus in each variable
+only the finitely many monomials satisfying the pole bound can occur.
+
+The equations $\wp'^2=4(\wp^3+A\wp+B)$ and $(\log\sigma)''=-\wp$,
+with $\wp=u^{-2}+O(u^2),\ \sigma=u+O(u^5)$, give expansions with
+coefficients in $\mathbb Q[A,B]$. For example, the coefficients of
+$u^2,u^4$ in $\wp$ are $-A/5,-B/7$, and the remaining coefficients
+follow recursively from $\wp''=6\wp^2+2A$. The difference
+$\wp(u_i)-\wp(u_j)$ is $(u_j^2-u_i^2)/(u_i^2u_j^2)$ times a power
+series with constant term $1$. Consequently $\Delta_x^{J^2}$ clears
+every factor $u_i+u_j$ in the denominator of the $\sigma$-quotient.
+Working one variable at a time in decreasing order of pole order, we
+extract the leading coefficient and subtract the corresponding
+monomial with that coefficient. Each basis monomial has leading
+coefficient $1$, and the same finite list works for every smooth
+complex fiber. This yields universal coefficients in $\mathbb Q[A,B]$
+for $D$.
+
+\paragraph{Excluding primes greater than three.}
+Let $d$ be the least positive integer such that $dD\in\mathcal B$.
+Suppose a prime $p>3$ divides $d$. Substitute the formal coordinates
+of \hyperlink{section.4}{Section~4} into $dD$. By the analytic identity \eqref{eq:9}, its expansion is
+$d$ times a series in the ring $\mathcal U[[q]]$ of \hyperlink{section.5}{Section~5} and
+therefore vanishes modulo $p$. Here the substitution on the polynomial
+side is made only in $dD$, whose polynomial representation is already known
+to have coefficients in $\Z[1/6]$.
+Independently replacing each $z_i$ by $z_i^{-1}$ and taking the signed
+averages in \eqref{eq:8} shows that the substituted polynomial coefficient of
+each $y_S$ vanishes modulo $p$ as well.
+
+Choose any $z_{i0}$ in $\overline{\F}_p$ satisfying the exclusions in
+\hyperlink{section.4}{Section~4}. The nonzero Jacobian there makes the substitution from
+$(\lambda,q,z_i)$ to $(A,B,x_i)$ an isomorphism on the completed
+local rings at the corresponding points. The map from polynomials
+to their formal expansions at a point is injective. Thus every
+polynomial coefficient itself vanishes modulo $p$, giving
+$(d/p)D\in\mathcal B$, a contradiction. Since $2$ and $3$ are units
+in the base ring, $d=1$.
+\end{proof}
+
+\section{A box sum bound using classical LLL reduction}
+\label{stage:appB}
+
+\subsection{The independent summation lemma}
+
+\begin{lemmaB}\phantomsection\label{stmt:lemmaB}
+Let $g\ge1$, let $Q$ be a rational polynomial of degree at most two in
+$g$ variables, let $I=\prod_i I_i$ be an integer box, and let
+$P_0\ge1$ be an integer. Define $S$ as the total binary length of the
+phase coefficients and interval endpoints plus $P_0+g+16$. There is
+a deterministic algorithm using only classical LLL for lattice
+reduction that returns a complex number $z$ with dyadic rational
+components satisfying
+\[
+ \left|z-\sum_{n\in I} e(Q(n))\right|\le 2^{-P_0},\qquad
+ T_{\rm bit}\le 2^{C g^2} S^{C g},
+\]
+where $e(x)=\exp(2\pi\ii x)$ and $C$ is an absolute constant.
+The algorithm uses polynomial working space. It returns zero
+immediately for an empty box.
+\end{lemmaB}
+
+We prove the summation estimate needed for {\hyperref[stmt:theoremB]{Theorem~B}} independently
+of {\hyperref[stmt:theoremC]{Theorem~C}}. All notation in this appendix is local. We approximate
+the box indicator by a linear combination of real Gaussians, then
+transform, truncate, and accumulate the terms individually. We allot
+at most $2^{-P_0-3}$ to each of three sources of error, namely
+smoothing and quadrature, truncation of infinite sums, and rounding
+in the finite computation.
+
+\paragraph{Half-integer boundaries and scales.}
+Let $N_i$ be the length of the $i$th axis and put
+$V_I=\prod_iN_i\le 2^S$. Set $K=16S$ and choose a power of two $s_0$
+with $1/(8\sqrt K)<s_0\le1/(4\sqrt K)$. For one axis
+$[l,u]\cap\Z$, write $a=l-1/2,\ c=u+1/2$ and define
+\[
+ \Phi(x)=\int_{-\infty}^x\exp(-\pi t^2)\dd t,\qquad
+ D_s(n)=\Phi((n-a)/s)-\Phi((n-c)/s).
+\]
+For $x\ge1$, we have $1-\Phi(x)\le e^{-\pi x^2}$. Summing over
+half-integer distances on both sides of each endpoint bounds the
+$\ell^1(\Z)$ error between $D_{s_0}$ and the interval indicator by
+\[
+       4\sum_{j\ge0}\exp(-4\pi K(2j+1)^2)\le2^{-4K}.
+\]
+Double the scale until $W=2^{J_i}s_0\in[N_i,2N_i)$. We have
+$J_i\le 4+\log_2 N_i+\tfrac12\log_2 K\le 2S$ and need only
+$2J_i+1$ integrals. Indeed, write $D_{s_0}$ as $D_W$ plus the sum of
+$D_s-D_{2s}$ over the scales $s=2^js_0$ for $0\le j<J_i$. Use
+\begin{align*}
+ \Phi(v)-\Phi(v/2)&=\int_1^2 v t^{-2}\exp(-\pi v^2/t^2)\dd t,\\
+ D_W(n)&=\int_0^{N_i/W}\exp(-\pi((n-a)/W-t)^2)\dd t .
+\end{align*}
+Apply the first formula at $v=(n-a)/s$ and $v=(n-c)/s$ and subtract.
+In the second formula write $v=(n-a)/W$. Divide each integration
+interval into $16$ equal subintervals. On each, integrate the Lagrange
+interpolant at $K+1$ equally spaced rational nodes, including both
+endpoints, exactly.
+
+\subsection{Quadrature, central differences, and product error}
+
+\paragraph{A one-dimensional envelope.}
+Set $E(v)=2^{10}\exp(-v^2/64)$. On the complex disk of radius $1/4$
+about any real point of the first integration interval,
+\[
+ \Re(t^{-2})\ge
+ \frac{(3/4)^2-(1/4)^2}{(9/4)^4}>\frac1{64},
+ \qquad |t|^{-2}\le16/9 .
+\]
+On the corresponding disks for the second integral,
+$|\Re t|\le5/4,\ |\Im t|\le1/4$. Using
+$(v-x)^2\ge v^2/2-x^2$ gives the common bound $E(v)$ for the
+absolute values of the two integrands. Cauchy's estimate bounds the
+derivative of order $K+1$ divided by $(K+1)!$ by $4^{K+1}E(v)$.
+Each subinterval has length at most $1/16$, so the real interpolation
+remainder is at most $4^{-K-1}E(v)$. The full interval has length at
+most $1$.
+
+For a subinterval of length $h$, the absolute values of the quadrature
+weights sum to at most
+\[
+ h\sum_{j=0}^K\frac{K^K}{j!(K-j)!}\le h(2\mathrm e)^K .
+\]
+Indeed, $h^K$ bounds the numerator of each Lagrange basis polynomial.
+Thus the weight norm of each integral is at most $2^{3K}$. Clear the
+denominators in the linear factors using a common denominator of the
+rational nodes, expand the product and integrate term by term, then
+normalize by the product of the node differences scaled by the same
+denominator. The degree is $K$. The coefficient bit lengths are
+bounded by the sum of the bit lengths of the $K$ factors plus
+$O(K+K\log(K+1))$. Each exact rational weight therefore costs
+$\poly(S)$ bit operations.
+
+\paragraph{Reduction to real Gaussians.}
+At a real node of the first integral, put $f(x)=\exp(-\pi x^2/t^2)$
+and $\delta=2^{-4K}$. Approximate $-f'(v)/(2\pi)$ by
+\[
+          \frac{f(v-\delta)-f(v+\delta)}{4\pi\delta}.
+\]
+For real $x$ with $|x-v|\le\delta$, the real part of every point in
+the disk of radius $1/4$ about $x$ differs from $v$ by at most $1/2$.
+On that disk $|f|\le\exp(\pi/16+\pi/4-v^2/64)$, whence
+\[
+ |f'''(x)|\le 3!\,4^3\exp(5\pi/16-v^2/64)\le 2E(v).
+\]
+The Taylor remainder is at most $\delta^2 E(v)$, or at most
+$2^{-5K}E(v)$ after multiplication by the weight norm.
+
+\paragraph{Summation over the integer line.}
+Comparing the sum with the peak value and the integral gives
+\[
+ \sum_{n\in\Z}\exp(-((n-a)/s)^2/64)
+ \le 2+8\sqrt\pi s\le16(1+s).
+\]
+Write $G_i$ for the resulting one-dimensional Gaussian combination.
+Then
+\[
+ \|G_i-{\bf1}_{I_i}\|_1
+ \le 2^{-4K}+(4S+1)2^{14}(1+2N_i)(4^{-K}+2^{-5K})\le 2^{-K},
+\]
+using $N_i\le 2^S$ and $K=16S$ in the last step. Replacing one
+factor at a time and using $\|G_i\|_1\le 2N_i$ bounds the product
+error by $g2^{-K}2^g V_I\le 2^{-P_0-3}$. Multiplying by the phase of
+modulus one and summing preserves this bound.
+
+\subsection{Exact transformations and centering of characteristics}
+
+There are at most $16(K+1)(1+4J_i)$ real Gaussians on each axis.
+Separating out $\pi^{-1}$, the absolute values of the rational weights
+sum to at most $(1+2J_i)2^{3K}\delta^{-1}\le 2^{9K}$. The product
+expansion has $M$ terms with rational weights $r_\nu$ satisfying
+\[
+ M\le M_*=(2^{10}S(K+1))^g,\qquad
+ \sum_\nu |r_\nu|\le A_*=2^{9Kg}.
+\]
+Each term also contains $\pi^{-d_\nu}$, where $0\le d_\nu\le g$.
+The centers and widths of the Gaussians are rational, and the
+reciprocal squared widths determine the imaginary part of the theta
+matrix. All parameters have bit length $\poly(S)$.
+
+\paragraph{The invariant.}
+Write $Z=X+\ii Y$, where $X,Y$ are rational symmetric matrices and
+$Y>0$. Define
+\[
+ \Theta_{\alpha,\beta}(Z)=\sum_{n\in\Z^g}
+ e\bigl((n+\alpha)^t Z(n+\alpha)/2+(n+\alpha)^t\beta\bigr).
+\]
+For $Q(n)=n^tXn/2+n^t v+Q(0)$ and Gaussian
+$\exp(-\pi(n-u)^tY(n-u))$, take $\alpha=-u,\ \beta=Xu+v$ and
+multiply by $e(Q(0)+u^tXu/2+u^t v)$. Each subsequent step replaces
+$C\Theta_{\alpha,\beta}(Z)$ by an equal expression
+$C'\Theta_{\alpha',\beta'}(Z')$. Initially $C$ is the preceding
+phase factor. The quadrature weights are kept separately.
+
+For integer vectors $a,b$, reindexing gives
+$\Theta_{\alpha+a,\beta+b}(Z)=e(\alpha^t b)\Theta_{\alpha,\beta}(Z)$.
+Thus changing the characteristics to $(\alpha+a,\beta+b)$ requires
+the simultaneous update
+\[
+                  C'=C\,e(-\alpha^t b).                         \tag{B.1}\label{eq:B.1}
+\]
+For instance, if $\alpha=1/4,\ \beta=3/4$ and $b=-1$, the multiplier
+of $C$ is $\ii$.
+
+\paragraph{Other integral transformations.}
+Under a unimodular change of basis $Z'=U^t ZU$, take
+$(\alpha',\beta')=(U^{-1}\alpha,U^t\beta)$ and $C'=C$. For a shift
+$Z'=Z+H$ by an integral symmetric matrix $H$ with diagonal vector
+$h=\diag H$, take
+\[
+ \alpha'=\alpha,\quad\beta'=\beta-H\alpha-h/2,\quad
+ C'=C\,e\bigl((\alpha^t H\alpha+\alpha^th)/2\bigr).
+\]
+This follows by expanding the quadratic form and using
+$n^t H n\equiv n^t h\bmod 2$. After each transformation we may apply
+\eqref{eq:B.1} to center both characteristics coordinatewise in $[-1/2,1/2)$.
+
+\subsection{Partial Poisson summation and two independent denominators}
+
+Write $\alpha=(\alpha_1,\widehat\alpha)$ and
+$\beta=(\beta_1,\widehat\beta)$. Poisson summation in the first
+coordinate gives, for
+\[
+ Z=\begin{pmatrix}z&w^t\\ w&B\end{pmatrix},\qquad
+ Z'=\begin{pmatrix}-1/z&w^t/z\\ w/z&B-ww^t/z\end{pmatrix},
+\]
+the identity
+\[
+ \Theta_{\alpha,\beta}(Z)=(-\ii z)^{-1/2}e(\alpha_1\beta_1)
+ \Theta_{(-\beta_1,\widehat\alpha),(\alpha_1,\widehat\beta)}(Z').       \tag{B.2}\label{eq:B.2}
+\]
+Indeed, fixing the remaining variables $y=\widehat n+\widehat\alpha$,
+the Fourier transform of the first-coordinate Gaussian at frequency
+$m$ is $(-\ii z)^{-1/2}e(-(m-\beta_1-w^ty)^2/(2z))$. The shift
+contributes $e(m\alpha_1)$, and expanding the square yields \eqref{eq:B.2}.
+The square root is the principal branch on the right half-plane.
+With $J_1=\left(\begin{smallmatrix}z&w^t\\0&I\end{smallmatrix}\right)$
+and $*$ denoting conjugate transpose, direct subtraction gives
+$\Im Z'=(J_1^{-1})^*YJ_1^{-1}>0$. Both series converge absolutely.
+
+\paragraph{The reduction loop and the matrix denominator.}
+In each round, apply LLL with Lov\'asz parameter $3/4$ to the lattice
+with Gram matrix $Y$, transforming $Z$ and the characteristics
+accordingly. Shift the entries of $X$ symmetrically into
+$[-1/2,1/2)$. Stop if $Y_{11}\ge1/2$. Otherwise $|z|^2\le1/2$,
+so apply \eqref{eq:B.2} and repeat. Each inversion multiplies $\det Y$ by
+$|z|^{-2}\ge2$.
+
+Let $q_Z$ clear the denominators of the initial matrices $X_0,Y_0$
+alone. All three matrix operations have the fractional linear form
+$(AZ+B)(CZ+D)^{-1}$ with integral blocks. A basis change has diagonal
+blocks $(U^t,U^{-1})$ and zero off-diagonal blocks. A shift has
+identity diagonal blocks and upper-right block $H$. For inversion
+take $A=D=I-E_{11}, B=-E_{11}, C=E_{11}$, so the denominator is
+$J_1$. Here $C$ denotes a matrix block, and we write $C_{\rm scalar}$
+for the scalar multiplier. Composition multiplies the block matrices
+and hence multiplies the successive denominator determinants. Write
+$\eta$ for the cumulative denominator determinant. Since $q_Z^g\eta$
+is a nonzero Gaussian integer,
+\[
+ q_Z^{-g}\le|\eta|=\prod_{\rm inv}|z|\le1,\quad
+ \det Y=\det Y_0/|\eta|^2,\quad |C_{\rm scalar}|=|\eta|^{-1/2}\le q_Z^{g/2}.
+\]
+There are at most $2g\log_2 q_Z$ inversions. By Cramer's rule, the
+entries are Gaussian integers divided by $q_Z^g\eta$, so their real
+and imaginary parts have a common denominator
+$|q_Z^g\eta|^2\le q_Z^{2g}$.
+
+\paragraph{The denominator of the characteristics.}
+Independently, let $q_c$ clear the denominators of the initial
+$\alpha,\beta$ and put $h_c=\operatorname{lcm}(2,q_c)$. The matrix
+$U^{-1}$ is integral, a symmetric shift introduces only half-integers
+as new offsets, and inversion merely permutes the coordinates of the
+characteristics and changes signs. Both characteristics therefore
+stay in $h_c^{-1}\Z^g$, and the additional rational phases belong to
+$(2h_c^2)^{-1}\Z$. We account for the denominator of the initial phase
+separately and store all phases modulo $1$. No divisibility condition
+$q_c\mid q_Z$ is needed.
+
+\subsection{Uniform bit bounds for the reduction rounds}
+
+All occurrences of $\poly(S)$ below have absolute constant degree.
+The initial matrices and characteristics and their respective common
+denominators have $\poly(S)$ bits, since each common denominator can
+be taken to be the product of the denominators in its group.
+Classical LLL~\cite{ref7} replaces the Gram matrix $Y$ by $U^tYU$
+with $U$ unimodular. Let $s_i$ be the squared Gram--Schmidt lengths
+and let $\mu_{ji}$, for $j>i$, be the coefficient of the $j$th vector
+along the $i$th orthogonalized vector. After reduction,
+\[
+ |\mu_{ji}|\le\tfrac12,\qquad s_{i+1}+\mu_{i+1,i}^2 s_i\ge\tfrac34 s_i,\qquad
+ s_{i+1}\ge s_i/2.
+\]
+
+\paragraph{Bounds independent of the round number.}
+After reduction $s_1=Y_{11}\ge q_Z^{-2g}$. Since
+$\prod_i s_i=\det Y$, we have
+\[
+ m_*:=2^{-g}q_Z^{-2g}\le s_i
+ \le M_Y:=q_Z^{2g}\det(Y_0)m_*^{1-g},\qquad |Y_{ij}|\le g M_Y.
+\]
+The last bound follows from size reduction and Cauchy--Schwarz.
+The absolute logarithms of $m_*$ and $M_Y$ are both $\poly(S)$.
+After centering, $|X_{ij}|\le1/2$, and the divisor in \eqref{eq:B.2} satisfies
+$|z|\ge m_*$. Thus the entries supplied to the next reduction have
+absolute value at most $2^{\poly(S)}$. Together with the common
+denominator bound in \hyperlink{subsection.B.4}{Appendix~B.4} this gives bit lengths $\poly(S)$
+in lowest terms. The estimate depends directly on the initial data
+and avoids iterating polynomial bounds.
+
+Let $Y_{\rm in}$ be the Gram matrix before a basis change. Its
+determinant is at least the initial determinant, so
+\[
+ \lambda_{\min}(Y_{\rm in})\ge
+ \frac{\det Y_0}{(g\max |(Y_{\rm in})_{ij}|)^{g-1}},\qquad
+ \|U_{\cdot j}\|_2^2\le \frac{g M_Y}{\lambda_{\min}(Y_{\rm in})}.
+\]
+It follows that $U$ and its inverse, obtained by cofactors, have
+$\poly(S)$-bit entries. The same bound applies to the uncentered
+$U^t XU$, the integer shifts, and the intermediate results of phase
+calculations. The cumulative block matrix is used only in the proof.
+
+\paragraph{Lengths at termination.}
+The stopping criterion is $s_1\ge1/2$. The bound on adjacent lengths
+then gives $s_i\ge2^{-g}$ for every $i$. A nonzero lattice vector has
+a component of length at least $2^{-g/2}$ along the orthogonalized
+direction corresponding to its last nonzero integer coordinate.
+Distinct points of the lattice or any translate are therefore
+separated by at least $2^{-g/2}$. This dimension-dependent lower
+bound controls both the Gaussian tail and the enumeration at each
+level.
+
+\subsection{The potential and intermediate bit lengths in classical LLL}
+
+For a single call, use the inner product defined by $Y_{\rm in}$.
+Multiplying by a common denominator of its entries gives a positive
+definite integral Gram matrix $G$. This scaling preserves both the
+size-reduction steps and the Lov\'asz tests. In the inner product and
+norm induced by $G$, start classical LLL at the standard basis.
+Write $U$ for the current unimodular matrix and $b_i$ for its columns.
+
+\paragraph{Strict decrease of the potential.}
+In each round process the columns in the order $j=2,\ldots,g$. For
+$i=j-1,\ldots,1$, set
+$b_j\leftarrow b_j-\lfloor\mu_{ji}+1/2\rfloor b_i$ to make
+$|\mu_{ji}|\le1/2$. Subtracting a multiple of $b_i$ leaves the
+higher orthogonal components already treated unchanged. If every
+adjacent pair satisfies the Lov\'asz condition, return the basis.
+Otherwise swap the first violating pair and repeat. Let $\Delta_i$
+be the leading principal minor of order $i$ of $U^t G U$, put
+$\Delta_0=1$, and define
+\[
+ \mathcal P=\prod_{i=1}^g\Delta_i,\qquad
+ \widetilde s_i=\Delta_i/\Delta_{i-1},
+\]
+where $\widetilde s_i$ is the squared orthogonalized length after
+scaling. Size reduction preserves every $\Delta_i$. Interchanging
+columns $i,i+1$ changes only $\Delta_i$, multiplying it by
+\[
+ (\widetilde s_{i+1}+\mu_{i+1,i}^2\widetilde s_i)/\widetilde s_i<3/4.
+\]
+Indeed, the new first column of the pair has these two orthogonal
+contributions to its squared norm after projection onto the orthogonal
+complement of the first $i-1$ columns. The potential $\mathcal P$ is
+a positive integer. Bounds on minors show that its initial value
+$\mathcal P_0$ has $\poly(S)$ bits, so there are $\poly(S)$ rounds.
+
+\paragraph{Intermediate column sizes.}
+Since $1\le\Delta_i\le\mathcal P_0$, we have
+$\mathcal P_0^{-1}\le\widetilde s_i\le\mathcal P_0$.
+A fully size-reduced column satisfies $\|b_i\|^2\le g\mathcal P_0$.
+At the start of each round, the squared norms are bounded by
+$\max(\max_iG_{ii},g\mathcal P_0)$, since the preceding round ended
+with a single interchange. For the column $b_j$ currently being
+processed,
+\[
+ |\lfloor\mu_{ji}+1/2\rfloor|\le\sqrt{\mathcal P_0}\,\|b_j\|+1/2 .
+\]
+As $\|b_j\|\ge1$ and each previously reduced $b_i$ satisfies
+$\|b_i\|^2\le g\mathcal P_0$, a single update increases the norm by a
+factor of at most $1+(\sqrt{\mathcal P_0}+1)\sqrt{g\mathcal P_0}$.
+There are at most $g$ updates per column per round. Moreover,
+$\lambda_{\min}(G)\ge (g\max|G_{ij}|)^{1-g}$, so the integer
+coordinates of each column have polynomial bit length. After every
+update we may recompute $U^t G U$ and obtain the Gram--Schmidt data by
+rational elimination. Entries of the successive Schur complements are
+ratios of minors. Both the intermediate bit lengths and the total bit
+cost are therefore $\poly(S)$. This also establishes the reduction
+properties used in \hyperlink{subsection.B.5}{Appendix~B.5}.
+
+\subsection{The tail on a translated lattice and the full enumeration tree}
+
+Consider the lattice with terminal Gram matrix $Y$, taking balls and
+volumes in its $g$-dimensional real span. By the separation
+$\lambda=2^{-g/2}$ from \hyperlink{subsection.B.5}{Appendix~B.5}, open balls of radius $\lambda/2$
+centered at the translated lattice points are disjoint. Comparing
+volumes bounds the number of points in a closed ball of radius $x$
+by $(1+2x/\lambda)^g$.
+
+For an integer $R\ge2g$, retain only terms satisfying
+$(n+\alpha)^tY(n+\alpha)\le R^2$. If $j\ge R$, then $j+1\le2^j$
+and $\lambda=2^{-g/2}$ give
+\[
+ (1+2(j+1)/\lambda)^g e^{-\pi j^2}
+ \le 2^{g^2/2+3gj-4j^2}\le2^{-j^2}.
+\]
+The absolute tail of each terminal theta series is thus bounded by
+$\sum_{j\ge R}2^{-j^2}\le2^{1-R^2}$.
+
+\paragraph{Truncation error across all Gaussian terms.}
+Let $h$ be the smallest nonnegative integer for which
+$2^{2h}\ge q_{Z,\nu}^g$ holds for every term, and put $H=2^h$.
+One can find $h$ in a first pass over the Gaussian terms by comparing
+integer bit lengths and powers. The input bit bounds imply
+$h=\poly(S)$, and this pass requires no lattice reduction. Take
+\[
+ T_*=P_0+9Kg+h+4,\qquad R=\max(2g,\lceil\sqrt{T_*+1}\rceil).
+\]
+Using the weight bound $A_*$ of \hyperlink{subsection.B.3}{Appendix~B.3} and the prefactor bound
+of \hyperlink{subsection.B.4}{Appendix~B.4} gives total tail error at most
+$A_*H2^{1-R^2}\le2^{-P_0-4}$.
+
+\paragraph{Cost at each level.}
+Put $x_i=n_i+\alpha_i$ and write the quadratic form as
+\[
+            \sum_{i=1}^g s_i\left(x_i+\sum_{j>i}\mu_{ji}x_j\right)^2.
+\]
+Enumerate in the order $i=g,\ldots,1$. Put
+$D_R=2^{\lceil g/2\rceil}R$. At level $i$, consider the integers
+within distance $D_R$ of the rational center
+$-\alpha_i-\sum_{j>i}\mu_{ji}x_j$. Immediately compare the partial
+sum of squares with $R^2$ by exact arithmetic and prune the branch
+if the bound is exceeded. Since $s_i\ge2^{-g}$, no feasible point
+is missed. Including rejected candidates, the whole tree has at most
+\[
+              (g+1)B_R,\qquad B_R=(2D_R+1)^g                   \tag{B.3}\label{eq:B.3}
+\]
+nodes. The inequality
+$|x_i|\le D_R+\tfrac12\sum_{j>i}|x_j|$ implies
+$|x_i|\le D_R(3/2)^{g-i}$. The orthogonalization data are ratios of
+rational minors. Recomputing the center and sum of squares from the
+coordinates at each step combines at most $O(g^2)$ rational numbers
+of polynomial bit length. Thus $\poly(S)$ bits suffice even for
+candidates that are eventually rejected.
+
+\subsection{Working precision and exact accumulation}
+
+\paragraph{Finite products and accumulation.}
+Each retained leaf for the $\nu$th Gaussian term has the form
+\[
+ r_\nu\,\pi^{-d_\nu}\left(\prod_{j=1}^{k_\nu}(-\ii z_j)^{-1/2}\right)
+     e(\theta)\exp(-\pi D),\qquad D\in[0,R^2].
+\]
+Both $\theta\bmod 1$ and $D$ are exact rationals. Each inversion
+factor has modulus at least $1$, their product has modulus at most
+$H$, and $k_\nu\le 2g\log_2 q_{Z,\nu}\le4h$. Excluding the exact
+$r_\nu$ and counting every occurrence of $\pi^{-1}$ separately gives
+at most $F=4h+g+2$ elementary factors. Approximate each to complex
+absolute error $\eta_{\rm loc}=2^{-p'}$, where
+\[
+ p'=P_0+4+\left\lceil\log_2\bigl(B_R(2A_*HF+M_*)\bigr)\right\rceil .
+\]
+The product of any subset of exact factors has modulus at most $H$.
+Expanding the product error and using $F\eta_{\rm loc}\le1$ bounds
+the error at each leaf before multiplication by $r_\nu$ by
+\[
+ H((1+\eta_{\rm loc})^F-1)\le 2HF\eta_{\rm loc}.
+\]
+Multiply the dyadic approximations exactly, multiply by the exact
+$r_\nu$, and round once per leaf to a common grid with complex error
+at most $\eta_{\rm loc}$. Accumulate exactly with common denominator
+$2^{p'+2}$. The total rounding error is at most
+\[
+               B_R(2A_*HF+M_*)\eta_{\rm loc}\le 2^{-P_0-4}.
+\]
+This avoids a common denominator for all quadrature weights. Both
+$p'$ and the bit lengths of each product and of the accumulator are
+$\poly(S)$, as $\log_2(M_*B_R A_* H)$ and $F$ satisfy this bound.
+
+\paragraph{The principal branch and guard bits.}
+For $w=-\ii z$, let $t=\sqrt{(|w|+\Re w)/2}$. Then
+\[
+ w^{-1/2}=(t-\ii\Im w/(2t))/|w|.
+\]
+Since $\Re w=Y_{11}\ge m_*$ and $|w|\le1$, every positive radicand
+and every divisor is at least $2^{-\poly(S)}$. Rational interval
+bisection encloses the square roots. The divided difference
+$1/(\sqrt a+\sqrt b)$ and the formula for a difference of reciprocals
+bound error amplification in this fixed-length expression by
+$2^{\poly(S)}$. Thus $\poly(S)$ guard bits suffice. For example,
+use intervals of width $2^{-j}$ and double $j$ until the denominator
+intervals exclude zero and the widths of the real and imaginary parts
+are both below $\eta_{\rm loc}/8$.
+
+\paragraph{Working space.}
+Generate quadrature terms one at a time with a mixed-radix counter.
+The first pass computes only $h$. In the second pass, perform the
+lattice transformations for each term and then enumerate depth first.
+The quadrature tables, the transformation sequence for one term, the
+enumeration stack of depth $g$, and the accumulator on the common grid
+each require $\poly(S)$ bits. Neither the full set of $M$ quadrature
+terms nor all the lattice points need to be stored simultaneously.
+
+\subsection{Deterministic evaluation of the factors and total bit cost}
+
+\paragraph{Elementary functions.}
+Use $\pi=16\arctan(1/5)-4\arctan(1/239)$ and bound the alternating
+series errors by their first omitted terms to enclose $\pi$ between
+rationals. Require an error of at most
+$\eta_{\rm loc}/[16(1+R^2+2\pi)]$ in $\pi$, replacing $2\pi$ in
+the denominator by $7$ in the computation. Since $\theta$ is reduced
+to $[0,1)$, this approximation contributes less than
+$\eta_{\rm loc}/8$ to each of the real Gaussian and the complex phase.
+Indeed, the exponential has derivative of modulus at most $1$ on the
+negative real axis and the imaginary axis. The same error bound holds
+for the reciprocal of $\pi$.
+
+The rational approximations to the arguments of both exponentials
+have modulus at most $U=8(1+R^2)$. Put $n=\max(6U,p'+4)$.
+On the line segment from zero to the argument, the exponential has
+modulus at most $1$. The integral Taylor remainder after degree $n-1$
+is therefore bounded by
+\[
+              U^n/n!\le(\mathrm e U/n)^n\le 2^{-n}.
+\]
+Evaluate the finite sum exactly over the rationals and round each
+component to $p'+2$ binary places. Enclosing the radicals first to
+width less than $\eta_{\rm loc}/4$ likewise meets the error budget
+per factor in \hyperlink{subsection.B.8}{Appendix~B.8}. The degree, factorials, and rational
+powers all have bit lengths $\poly(S)$.
+
+\paragraph{Error and total running time.}
+The sum of the smoothing and quadrature error from \hyperlink{subsection.B.2}{Appendix~B.2}, the
+Gaussian tail from \hyperlink{subsection.B.7}{Appendix~B.7}, and the rounding error from
+\hyperlink{subsection.B.8}{Appendix~B.8} is at most
+\[
+ 2^{-P_0-3}+2^{-P_0-4}+2^{-P_0-4}<2^{-P_0}.
+\]
+For each Gaussian term, both the number of transformation rounds and
+the cost of LLL in each round are $\poly(S)$. Each enumeration node,
+accepted or rejected, also costs only $\poly(S)$ bit operations.
+By $M_*=(2^{10} S(K+1))^g$ and \eqref{eq:B.3}, including the initial pass and
+all numerical computations, the total bit cost is at most
+\[
+ M_*(g+1)\bigl(1+2^{1+\lceil g/2\rceil}R\bigr)^g\poly(S)
+ \le 2^{O(g^2)} S^{O(g)} .
+\]
+Here $K=16S$, $R$ is bounded by a fixed polynomial in $S$, and all
+implied constants are independent of $g$. This proves
+{\hyperref[stmt:lemmaB]{Lemma~B.1}}.\hfill\qedsymbol
+
+\paragraph{Application to the finite Fourier inversion.}
+In \eqref{eq:13} we apply this lemma directly to the sums of the second kind.
+The precision allotted to the sums of the first kind, the final
+integer recovery, and the Chinese remainder computation are independent
+of the internal algorithm for the box sums. For fixed $m$ we have
+$g=O(m)$, so $2^{O(g^2)}$ is absorbed into the constant depending on
+$m$. The main theorem in growing dimension does not use this estimate.
+
+\begingroup\small
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{.39\baselineskip}
+\bibitem{ref13}
+A.~Akbary, J.~Bleaney and S.~Yazdani.
+\href{https://doi.org/10.1016/j.jnt.2015.06.005}{On symmetries of elliptic nets and valuations of net polynomials}.
+\emph{Journal of Number Theory} \textbf{158} (2016), 185--216.
+Numbering as in \href{https://arxiv.org/abs/1408.6623}{arXiv:1408.6623}.
+
+\bibitem{ak}
+Akshima, R.~Bacho, Y.-H.~Huang, E.~Kiltz, A.~Nishaburi,
+S.~Nooripoor, N.~Tittelbach and E.~Wiedijk.
+\href{https://eprint.iacr.org/2026/3187}{A subexponential time algorithm for elliptic curve discrete logarithm}.
+\emph{Cryptology ePrint Archive}, Paper 2026/3187 (2026).
+
+\bibitem{ref6}
+The FLINT team.
+\href{https://flintlib.org/doc/algorithms/polynomials/subproduct-tree.html}{Multipoint evaluation and interpolation}.
+\emph{FLINT documentation}, Algorithms for polynomials. Accessed December 16, 2026.
+
+\bibitem{ref4}
+G.~Hanrot and D.~Stehl\'e.
+\href{https://doi.org/10.1007/978-3-540-74143-5_10}{Improved analysis of Kannan's shortest lattice vector algorithm}.
+In \emph{Advances in Cryptology---CRYPTO 2007}, Lecture Notes in Computer Science
+\textbf{4622}, Springer, 2007, 170--186.
+Extended manuscript, \href{https://perso.ens-lyon.fr/guillaume.hanrot/Papers/kannan-final.pdf}{A complete worst-case analysis of Kannan's shortest lattice vector algorithm}, Theorem~2.5.
+
+\bibitem{kaar}
+K.~Kaarelson.
+\href{https://github.com/kaarelkaarelson/fast-ecdlp/blob/main/v2/paper.pdf}{A fast algorithm for elliptic-curve discrete logarithms}.
+Preprint, version 2, November 1, 2026.
+
+\bibitem{ref1}
+K.~E.~Lauter and K.~E.~Stange.
+\href{https://doi.org/10.1007/978-3-642-04159-4_20}{The elliptic curve discrete logarithm problem and equivalent hard problems for elliptic divisibility sequences}.
+In \emph{Selected Areas in Cryptography, SAC 2008}, Lecture Notes in Computer Science
+\textbf{5381}, Springer, 2009, 309--327.
+\href{https://arxiv.org/abs/0803.0728}{arXiv:0803.0728}.
+
+\bibitem{ref7}
+A.~K.~Lenstra, H.~W.~Lenstra, Jr., and L.~Lov\'asz.
+\href{https://doi.org/10.1007/BF01457454}{Factoring polynomials with rational coefficients}.
+\emph{Mathematische Annalen} \textbf{261} (1982), 515--534.
+
+\bibitem{liu}
+S.~Liu, B.~Zhang and K.~Ren.
+\href{https://eprint.iacr.org/2026/3020}{A deterministic subexponential-time algorithm for the discrete logarithm problem}.
+\emph{Cryptology ePrint Archive}, Paper 2026/3020 (2026).
+
+\bibitem{ref3}
+L.~Meier and V.~Ozornova.
+\href{https://doi.org/10.1007/s00029-019-0532-5}{Rings of modular forms and a splitting of $\mathrm{TMF}_0(7)$}.
+\emph{Selecta Mathematica, New Series} \textbf{26} (2020), article 7.
+See Appendix~A.3, The Tate curve.
+
+\bibitem{ref9}
+National Institute of Standards and Technology.
+\href{https://dlmf.nist.gov/23.2}{Definitions and periodic properties}.
+\emph{Digital Library of Mathematical Functions}, Chapter~23, Weierstrass elliptic and modular functions, \S23.2. Accessed December 16, 2026.
+
+\bibitem{ref11}
+A.~Sch\"onhage and V.~Strassen.
+\href{https://doi.org/10.1007/BF02242355}{Schnelle Multiplikation gro{\ss}er Zahlen}
+[Fast multiplication of large numbers].
+\emph{Computing} \textbf{7} (1971), 281--292.
+
+\bibitem{ref10}
+R.~Schoof.
+\href{https://doi.org/10.1090/S0025-5718-1985-0777280-6}{Elliptic curves over finite fields and the computation of square roots mod $p$}.
+\emph{Mathematics of Computation} \textbf{44} (1985), 483--494.
+
+\bibitem{ref12}
+I.~A.~Semaev.
+\href{https://doi.org/10.1090/S0025-5718-98-00887-4}{Evaluation of discrete logarithms in a group of $p$-torsion points of an elliptic curve in characteristic $p$}.
+\emph{Mathematics of Computation} \textbf{67} (1998), 353--356.
+
+\bibitem{ref2}
+K.~E.~Stange.
+\href{https://doi.org/10.2140/ant.2011.5.197}{Elliptic nets and elliptic curves}.
+\emph{Algebra \& Number Theory} \textbf{5} (2011), 197--229.
+\href{https://arxiv.org/abs/0710.1316}{arXiv:0710.1316}.
+
+\bibitem{sul}
+D.~Sulmone.
+\href{https://hexagonmath.org/2612.00740v2}{Discrete logarithms on every elliptic curve over $\mathbb F_p$ ($p>3$), conditional on counting-engine hypotheses: parity counts, every cofactor, and a deterministic anchored reduction}.
+Hexagon preprint 2612.00740v2 (2026).
+
+\bibitem{ref8}
+A.~V.~Sutherland.
+\href{https://math.mit.edu/classes/18.783/2025/LectureSlides5.pdf}{Elliptic curves, Lecture 5}.
+MIT 18.783, Massachusetts Institute of Technology, September 18, 2025.
+
+\bibitem{ref5}
+K.~Zhang.
+\href{https://hexagonmath.org/2612.01628v1}{Deterministic discrete logarithms in finite fields via lattice Gaussian sums}.
+Hexagon preprint 2612.01628v1 (2026).
+
+\bibitem{zlean}
+K.~Zhang.
+\href{https://github.com/kzoacn/math/releases/tag/ec-dlog-lean-v1}{A machine-checked subexponential algorithm for elliptic curve discrete logarithms}.
+Preprint, version 1, December 16, 2026.
+
+\bibitem{zec}
+K.~Zhang.
+\href{https://hexagonmath.org/2612.02490v1}{Elliptic curve discrete logarithms in $L[1/2]$ time}.
+Hexagon preprint 2612.02490v1 (2026).
+\end{thebibliography}
+\endgroup
+\end{document}
