@@ -4,9 +4,11 @@
 
 Recently, I have become deeply interested in the Elliptic Curve Discrete Logarithm Problem (ECDLP), and I tried to explore it with OpenAI’s latest model.
 
-On Monday, December 14, 2026, the model proposed a subexponential-time approach based on elliptic nets, Tate curve degeneration, quadratic exponential sums, and the Poisson summation formula. It also claimed that this approach offered an improvement over existing subexponential-time algorithms based on tensor contraction.
+On Monday, December 14, 2026, the model proposed a subexponential-time approach based on elliptic nets, Tate curve degeneration, quadratic exponential sums, and the Poisson summation formula. It also claimed that this approach offered an improvement over existing subexponential-time algorithms based on tensor contraction. It partly depends on Kaiyi Zhang's work on lattice Gaussian Method published on December 13th, but his work on elliptic curve was not published yet.
 
-I have shared my original conversation with GPT in the folder research archive. The timestamps embedded in the associated PDF files may provide supporting evidence for this timeline.
+I have shared my original conversation with GPT in the following link. The timestamps embedded in the associated PDF files may provide supporting evidence for this timeline.
+
+https://chatgpt.com/share/6b28eb41-0c90-83e8-b416-c69aec613c51
 
 However, I am currently a student specializing in control theory, with no professional background in cryptography. I must acknowledge that I lack the expertise required to independently verify the correctness of this result. I was also concerned about the possibility that the AI might have inadvertently reproduced the unpublished work of other mathematicians without attribution.
 
