@@ -1,6 +1,12 @@
-# ECDLP in \(L[1/2]\) Time: Similar Work at Same Time 
+## Research Overview
 
-## My Research Experience
+My research interests include harmonic analysis, algorithmic number theory and arithmetic geometry in the context of cryptography.
+
+I got a similar \(L[1/2]\) complexity independently of Dr. Kaiyi Zhang at almost the same time, and a LLL-only method with $O(r^\varepsilon)$ complexity, see [the full paper](<papers/Elliptic Curve Discrete Logarithms over Prime Fields via Prefix Moments and Quadratic Box Sums.pdf>) and the article below.
+
+In a subsequent work, I investigate the query complexity of ECDLP and obtain 1 + o(1) expected queries in the randomized setting or two deterministic queries under a dual-number-sum oracle model. Compared with the subexponential number of sphere queries in Zhang's work and the logarithmic number of prefix queries in my earlier work, see [the full paper](<papers/Constant-Query Extraction for Elliptic Curve Discrete Logarithms.pdf>).
+
+## ECDLP in \(L[1/2]\) Time: Similar Work at Same Time 
 
 Recently, I have become deeply interested in the Elliptic Curve Discrete Logarithm Problem (ECDLP), and I tried to explore it with OpenAI’s latest model.
 
