@@ -1,0 +1,679 @@
+⚠ [3989/4346] Replayed BourbakiBoxSums.Basic
+warning: BourbakiBoxSums/Basic.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/Basic.lean: imports `Mathlib.Data.Int.Interval` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/Basic.lean: imports `Mathlib.Data.Fintype.Pi` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/Basic.lean: imports `Mathlib.Data.Fintype.BigOperators` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/Basic.lean: imports `Mathlib.Data.Rat.Cast.Order` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/Basic.lean: imports `Mathlib.Analysis.Complex.Exponential` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/Basic.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/Basic.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3990/4346] Ran BourbakiBoxSums.Basic:irArts
+warning: BourbakiBoxSums/Basic.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/Basic.lean: imports `Mathlib.Data.Int.Interval` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/Basic.lean: imports `Mathlib.Data.Fintype.Pi` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/Basic.lean: imports `Mathlib.Data.Fintype.BigOperators` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/Basic.lean: imports `Mathlib.Data.Rat.Cast.Order` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/Basic.lean: imports `Mathlib.Analysis.Complex.Exponential` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/Basic.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/Basic.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [4035/4346] Replayed BourbakiBoxSums.DigitBoxes
+warning: BourbakiBoxSums/DigitBoxes.lean: imports `Mathlib.Data.Nat.Choose.Vandermonde` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/DigitBoxes.lean: imports `Mathlib.Algebra.BigOperators.Group.Finset.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/DigitBoxes.lean: imports `Mathlib.Algebra.BigOperators.Ring.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/DigitBoxes.lean: imports `Mathlib.Algebra.Polynomial.Degree.Lemmas` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/DigitBoxes.lean: imports `Mathlib.Algebra.Polynomial.BigOperators` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/DigitBoxes.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/DigitBoxes.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/DigitBoxes.lean:129:9: Variable name `hq` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hq
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: BourbakiBoxSums/DigitBoxes.lean:202:50: Variable name `hw` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hw
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: BourbakiBoxSums/DigitBoxes.lean:208:76: This simp argument is unused:
+  hw
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [initialBoxes, ha, Nat.mod_one, DigitBox.value, mem_leadingPrefix]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: BourbakiBoxSums/DigitBoxes.lean:250:29: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: BourbakiBoxSums/DigitBoxes.lean:351:70: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: BourbakiBoxSums/DigitBoxes.lean:356:68: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: BourbakiBoxSums/DigitBoxes.lean:396:34: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: BourbakiBoxSums/DigitBoxes.lean:401:34: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: BourbakiBoxSums/DigitBoxes.lean:409:57: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: BourbakiBoxSums/DigitBoxes.lean:409:57: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [4036/4346] Ran BourbakiBoxSums.DigitBoxes:irArts
+warning: BourbakiBoxSums/DigitBoxes.lean: imports `Mathlib.Data.Nat.Choose.Vandermonde` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/DigitBoxes.lean: imports `Mathlib.Algebra.BigOperators.Group.Finset.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/DigitBoxes.lean: imports `Mathlib.Algebra.BigOperators.Ring.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/DigitBoxes.lean: imports `Mathlib.Algebra.Polynomial.Degree.Lemmas` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/DigitBoxes.lean: imports `Mathlib.Algebra.Polynomial.BigOperators` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/DigitBoxes.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/DigitBoxes.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [4531/4763] Replayed BourbakiBoxSums.FormalRecovery
+warning: BourbakiBoxSums/FormalRecovery.lean: imports `Mathlib.RingTheory.Polynomial.Quotient` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalRecovery.lean: imports `Mathlib.RingTheory.PowerSeries.Trunc` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalRecovery.lean: imports `Mathlib.LinearAlgebra.Lagrange` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalRecovery.lean: imports `Mathlib.Algebra.Polynomial.Roots` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalRecovery.lean: imports `Mathlib.Algebra.Polynomial.Div` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalRecovery.lean: imports `Mathlib.Data.Fintype.Card` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalRecovery.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalRecovery.lean:149:31: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+⚠ [4532/4763] Ran BourbakiBoxSums.FormalRecovery:irArts
+warning: BourbakiBoxSums/FormalRecovery.lean: imports `Mathlib.RingTheory.Polynomial.Quotient` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalRecovery.lean: imports `Mathlib.RingTheory.PowerSeries.Trunc` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalRecovery.lean: imports `Mathlib.LinearAlgebra.Lagrange` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalRecovery.lean: imports `Mathlib.Algebra.Polynomial.Roots` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalRecovery.lean: imports `Mathlib.Algebra.Polynomial.Div` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalRecovery.lean: imports `Mathlib.Data.Fintype.Card` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalRecovery.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [4541/4763] Replayed BourbakiBoxSums.PrefixRecovery
+warning: BourbakiBoxSums/PrefixRecovery.lean: imports `Mathlib.Data.ZMod.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/PrefixRecovery.lean: imports `Mathlib.Algebra.Field.ZMod` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/PrefixRecovery.lean: imports `Mathlib.GroupTheory.OrderOfElement` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/PrefixRecovery.lean: imports `Mathlib.Algebra.BigOperators.Group.Finset.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/PrefixRecovery.lean: imports `Mathlib.Data.Nat.Log` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/PrefixRecovery.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/PrefixRecovery.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [4542/4763] Ran BourbakiBoxSums.PrefixRecovery:irArts
+warning: BourbakiBoxSums/PrefixRecovery.lean: imports `Mathlib.Data.ZMod.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/PrefixRecovery.lean: imports `Mathlib.Algebra.Field.ZMod` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/PrefixRecovery.lean: imports `Mathlib.GroupTheory.OrderOfElement` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/PrefixRecovery.lean: imports `Mathlib.Algebra.BigOperators.Group.Finset.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/PrefixRecovery.lean: imports `Mathlib.Data.Nat.Log` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/PrefixRecovery.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/PrefixRecovery.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [4545/4763] Replayed BourbakiBoxSums.KernelTelescoping
+warning: BourbakiBoxSums/KernelTelescoping.lean: imports `Mathlib.Algebra.BigOperators.Group.Finset.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/KernelTelescoping.lean: imports `Mathlib.Algebra.BigOperators.GroupWithZero.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/KernelTelescoping.lean: imports `Mathlib.Algebra.BigOperators.Ring.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/KernelTelescoping.lean: imports `Mathlib.Algebra.Ring.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/KernelTelescoping.lean: imports `Mathlib.Algebra.Field.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/KernelTelescoping.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/KernelTelescoping.lean: imports `Mathlib.Tactic.Abel` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/KernelTelescoping.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [4546/4763] Ran BourbakiBoxSums.KernelTelescoping:irArts
+warning: BourbakiBoxSums/KernelTelescoping.lean: imports `Mathlib.Algebra.BigOperators.Group.Finset.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/KernelTelescoping.lean: imports `Mathlib.Algebra.BigOperators.GroupWithZero.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/KernelTelescoping.lean: imports `Mathlib.Algebra.BigOperators.Ring.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/KernelTelescoping.lean: imports `Mathlib.Algebra.Ring.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/KernelTelescoping.lean: imports `Mathlib.Algebra.Field.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/KernelTelescoping.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/KernelTelescoping.lean: imports `Mathlib.Tactic.Abel` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/KernelTelescoping.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [4951/5175] Replayed BourbakiBoxSums.NetQuotient
+warning: BourbakiBoxSums/NetQuotient.lean: imports `Mathlib.Algebra.BigOperators.Group.Finset.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/NetQuotient.lean: imports `Mathlib.Algebra.BigOperators.Ring.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/NetQuotient.lean: imports `Mathlib.NumberTheory.EllipticDivisibilitySequence` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/NetQuotient.lean: imports `Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/NetQuotient.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [4952/5175] Ran BourbakiBoxSums.NetQuotient:irArts
+warning: BourbakiBoxSums/NetQuotient.lean: imports `Mathlib.Algebra.BigOperators.Group.Finset.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/NetQuotient.lean: imports `Mathlib.Algebra.BigOperators.Ring.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/NetQuotient.lean: imports `Mathlib.NumberTheory.EllipticDivisibilitySequence` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/NetQuotient.lean: imports `Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/NetQuotient.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [4953/5175] Replayed BourbakiBoxSums.MomentPacking
+warning: BourbakiBoxSums/MomentPacking.lean: imports `Mathlib.RingTheory.Polynomial.Quotient` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/MomentPacking.lean: imports `Mathlib.Algebra.Polynomial.Coeff` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/MomentPacking.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [4954/5175] Ran BourbakiBoxSums.MomentPacking:irArts
+warning: BourbakiBoxSums/MomentPacking.lean: imports `Mathlib.RingTheory.Polynomial.Quotient` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/MomentPacking.lean: imports `Mathlib.Algebra.Polynomial.Coeff` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/MomentPacking.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [4957/5175] Replayed BourbakiBoxSums.FourierInversion
+warning: BourbakiBoxSums/FourierInversion.lean: imports `Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FourierInversion.lean: imports `Mathlib.Algebra.Ring.GeomSum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FourierInversion.lean: imports `Mathlib.Algebra.BigOperators.Group.Finset.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FourierInversion.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [4958/5175] Ran BourbakiBoxSums.FourierInversion:irArts
+warning: BourbakiBoxSums/FourierInversion.lean: imports `Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FourierInversion.lean: imports `Mathlib.Algebra.Ring.GeomSum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FourierInversion.lean: imports `Mathlib.Algebra.BigOperators.Group.Finset.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FourierInversion.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [4959/5175] Replayed BourbakiBoxSums.ExactRecovery
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Basic.Real.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Algebra.Order.Archimedean.Real.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Data.Nat.ModEq` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Data.Nat.GCD.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Data.Nat.GCD.BigOperators` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Data.Nat.Log` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Algebra.Order.Floor.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Tactic.Positivity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [4960/5175] Ran BourbakiBoxSums.ExactRecovery:irArts
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Basic.Real.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Algebra.Order.Archimedean.Real.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Data.Nat.ModEq` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Data.Nat.GCD.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Data.Nat.GCD.BigOperators` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Data.Nat.Log` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Algebra.Order.Floor.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Tactic.Positivity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ExactRecovery.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [5011/5175] Replayed BourbakiBoxSums.FormalImplicit
+warning: BourbakiBoxSums/FormalImplicit.lean: imports `Mathlib.RingTheory.PowerSeries.Substitution` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalImplicit.lean: imports `Mathlib.RingTheory.PowerSeries.Evaluation` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalImplicit.lean: imports `Mathlib.RingTheory.Nilpotent.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [5012/5175] Ran BourbakiBoxSums.FormalImplicit:irArts
+warning: BourbakiBoxSums/FormalImplicit.lean: imports `Mathlib.RingTheory.PowerSeries.Substitution` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalImplicit.lean: imports `Mathlib.RingTheory.PowerSeries.Evaluation` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalImplicit.lean: imports `Mathlib.RingTheory.Nilpotent.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [5063/5175] Replayed BourbakiBoxSums.FormalImplicitTruncated
+warning: BourbakiBoxSums/FormalImplicitTruncated.lean: imports `Mathlib.RingTheory.PowerSeries.Inverse` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/FormalImplicitTruncated.lean:36:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: BourbakiBoxSums/FormalImplicitTruncated.lean:59:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: BourbakiBoxSums/FormalImplicitTruncated.lean:60:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: BourbakiBoxSums/FormalImplicitTruncated.lean:69:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: BourbakiBoxSums/FormalImplicitTruncated.lean:70:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: BourbakiBoxSums/FormalImplicitTruncated.lean:77:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: BourbakiBoxSums/FormalImplicitTruncated.lean:78:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: BourbakiBoxSums/FormalImplicitTruncated.lean:89:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: BourbakiBoxSums/FormalImplicitTruncated.lean:100:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: BourbakiBoxSums/FormalImplicitTruncated.lean:133:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: BourbakiBoxSums/FormalImplicitTruncated.lean:204:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+⚠ [5064/5175] Ran BourbakiBoxSums.FormalImplicitTruncated:irArts
+warning: BourbakiBoxSums/FormalImplicitTruncated.lean: imports `Mathlib.RingTheory.PowerSeries.Inverse` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [5065/5175] Replayed BourbakiBoxSums.TateInitial
+warning: BourbakiBoxSums/TateInitial.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateInitial.lean: imports `Mathlib.Data.Fin.VecNotation` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateInitial.lean: imports `Mathlib.LinearAlgebra.Matrix.Determinant.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateInitial.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateInitial.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateInitial.lean: imports `Mathlib.Tactic.LinearCombination` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [5066/5175] Ran BourbakiBoxSums.TateInitial:irArts
+warning: BourbakiBoxSums/TateInitial.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateInitial.lean: imports `Mathlib.Data.Fin.VecNotation` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateInitial.lean: imports `Mathlib.LinearAlgebra.Matrix.Determinant.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateInitial.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateInitial.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateInitial.lean: imports `Mathlib.Tactic.LinearCombination` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [5067/5175] Replayed BourbakiBoxSums.TateSeries
+warning: BourbakiBoxSums/TateSeries.lean: imports `Mathlib.RingTheory.PowerSeries.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateSeries.lean: imports `Mathlib.NumberTheory.Divisors` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [5068/5175] Ran BourbakiBoxSums.TateSeries:irArts
+warning: BourbakiBoxSums/TateSeries.lean: imports `Mathlib.RingTheory.PowerSeries.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateSeries.lean: imports `Mathlib.NumberTheory.Divisors` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [5069/5175] Replayed BourbakiBoxSums.TateFormalPath
+warning: BourbakiBoxSums/TateFormalPath.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateFormalPath.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateFormalPath.lean:75:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: BourbakiBoxSums/TateFormalPath.lean:76:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: BourbakiBoxSums/TateFormalPath.lean:89:50: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: BourbakiBoxSums/TateFormalPath.lean:89:50: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: BourbakiBoxSums/TateFormalPath.lean:206:28: This simp argument is unused:
+  PowerSeries.coeff_one_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [tateLambdaEquation, PowerSeries.coeff_one_pow]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: BourbakiBoxSums/TateFormalPath.lean:279:5: Variable name `hA` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hA
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: BourbakiBoxSums/TateFormalPath.lean:314:57: This simp argument is unused:
+  map_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_add, map_mul, map_pow, hB, Bq, truncatedConstantCoeff_tateB_eval hq, map_one, hl, add_zero,
+    one_pow, one_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [5070/5175] Ran BourbakiBoxSums.TateFormalPath:irArts
+warning: BourbakiBoxSums/TateFormalPath.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateFormalPath.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [5075/5175] Replayed BourbakiBoxSums.TateCoordinates
+warning: BourbakiBoxSums/TateCoordinates.lean: imports `Mathlib.RingTheory.PowerSeries.Inverse` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateCoordinates.lean: imports `Mathlib.RingTheory.PowerSeries.Derivative` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateCoordinates.lean:144:5: Variable name `hz₁` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hz₁
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [5076/5175] Ran BourbakiBoxSums.TateCoordinates:irArts
+warning: BourbakiBoxSums/TateCoordinates.lean: imports `Mathlib.RingTheory.PowerSeries.Inverse` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateCoordinates.lean: imports `Mathlib.RingTheory.PowerSeries.Derivative` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [5077/5175] Replayed BourbakiBoxSums.TateCoordinatePath
+warning: BourbakiBoxSums/TateCoordinatePath.lean:39:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: BourbakiBoxSums/TateCoordinatePath.lean:40:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: BourbakiBoxSums/TateCoordinatePath.lean:41:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: BourbakiBoxSums/TateCoordinatePath.lean:66:50: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: BourbakiBoxSums/TateCoordinatePath.lean:66:50: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: BourbakiBoxSums/TateCoordinatePath.lean:77:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: BourbakiBoxSums/TateCoordinatePath.lean:78:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: BourbakiBoxSums/TateCoordinatePath.lean:284:68: This simp argument is unused:
+  map_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [tateScaledYAt, map_mul, map_pow, map_add, map_one, hl, add_zero, one_pow, one_mul,
+    truncatedConstantCoeff_tateYAt_eval hq hw hz₁]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [5079/5175] Replayed BourbakiBoxSums.SignInversion
+warning: BourbakiBoxSums/SignInversion.lean: imports `Mathlib.Algebra.BigOperators.Group.Finset.Piecewise` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/SignInversion.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [5080/5175] Ran BourbakiBoxSums.SignInversion:irArts
+warning: BourbakiBoxSums/SignInversion.lean: imports `Mathlib.Algebra.BigOperators.Group.Finset.Piecewise` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/SignInversion.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [5081/5175] Replayed BourbakiBoxSums.TateSignRecovery
+warning: BourbakiBoxSums/TateSignRecovery.lean:39:72: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: BourbakiBoxSums/TateSignRecovery.lean:39:72: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [5083/5175] Replayed BourbakiBoxSums.HarmonicAlgebra
+warning: BourbakiBoxSums/HarmonicAlgebra.lean: imports `Mathlib.Algebra.BigOperators.Ring.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/HarmonicAlgebra.lean: imports `Mathlib.Algebra.Ring.GeomSum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/HarmonicAlgebra.lean: imports `Mathlib.Tactic.LinearCombination` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/HarmonicAlgebra.lean:23:46: Unused tactic linter: `push_cast` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+info: BourbakiBoxSums/HarmonicAlgebra.lean:40:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+warning: BourbakiBoxSums/HarmonicAlgebra.lean:39:2: Unused tactic linter: `push_cast` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+info: BourbakiBoxSums/HarmonicAlgebra.lean:68:6: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+warning: BourbakiBoxSums/HarmonicAlgebra.lean:88:32: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: BourbakiBoxSums/HarmonicAlgebra.lean:88:32: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [5084/5175] Ran BourbakiBoxSums.HarmonicAlgebra:irArts
+warning: BourbakiBoxSums/HarmonicAlgebra.lean: imports `Mathlib.Algebra.BigOperators.Ring.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/HarmonicAlgebra.lean: imports `Mathlib.Algebra.Ring.GeomSum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/HarmonicAlgebra.lean: imports `Mathlib.Tactic.LinearCombination` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [5085/5175] Replayed BourbakiBoxSums.TateHarmonicSeries
+warning: BourbakiBoxSums/TateHarmonicSeries.lean: imports `Mathlib.Algebra.Polynomial.Laurent` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateHarmonicSeries.lean: imports `Mathlib.RingTheory.PowerSeries.Inverse` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateHarmonicSeries.lean:24:4: Unused tactic linter: `change LaurentPolynomial.T 1 * LaurentPolynomial.T (-1) = 1` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: BourbakiBoxSums/TateHarmonicSeries.lean:28:4: Unused tactic linter: `change LaurentPolynomial.T (-1) * LaurentPolynomial.T 1 = 1` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: BourbakiBoxSums/TateHarmonicSeries.lean:75:18: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+info: BourbakiBoxSums/TateHarmonicSeries.lean:84:12: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+warning: BourbakiBoxSums/TateHarmonicSeries.lean:168:48: This simp argument is unused:
+  tateJ0Inv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: BourbakiBoxSums/TateHarmonicSeries.lean:171:48: This simp argument is unused:
+  tateJ0Inv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [5086/5175] Ran BourbakiBoxSums.TateHarmonicSeries:irArts
+warning: BourbakiBoxSums/TateHarmonicSeries.lean: imports `Mathlib.Algebra.Polynomial.Laurent` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TateHarmonicSeries.lean: imports `Mathlib.RingTheory.PowerSeries.Inverse` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [5087/5175] Replayed BourbakiBoxSums.ScalarMomentRecovery
+warning: BourbakiBoxSums/ScalarMomentRecovery.lean: imports `Mathlib.Algebra.Polynomial.Div` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ScalarMomentRecovery.lean: imports `Mathlib.Algebra.Polynomial.Degree.Domain` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ScalarMomentRecovery.lean:86:5: Variable name `hM` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hM
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [5088/5175] Ran BourbakiBoxSums.ScalarMomentRecovery:irArts
+warning: BourbakiBoxSums/ScalarMomentRecovery.lean: imports `Mathlib.Algebra.Polynomial.Div` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ScalarMomentRecovery.lean: imports `Mathlib.Algebra.Polynomial.Degree.Domain` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [5089/5175] Replayed BourbakiBoxSums.ProductTruncation
+warning: BourbakiBoxSums/ProductTruncation.lean: imports `Mathlib.Data.Nat.Log` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ProductTruncation.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ProductTruncation.lean:79:18: Variable name `hk` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hk
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [5090/5175] Ran BourbakiBoxSums.ProductTruncation:irArts
+warning: BourbakiBoxSums/ProductTruncation.lean: imports `Mathlib.Data.Nat.Log` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/ProductTruncation.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [6733/6795] Replayed BourbakiBoxSums.PoissonLibrary
+warning: BourbakiBoxSums/PoissonLibrary.lean: imports `Mathlib.Analysis.Fourier.PoissonSummation` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: BourbakiBoxSums/PoissonLibrary.lean:11:0: SchwartzMap.tsum_eq_tsum_fourier (f : SchwartzMap ℝ ℂ) (x : ℝ) :
+  ∑' (n : ℤ), f (x + ↑n) = ∑' (n : ℤ), (FourierTransform.fourier f) ↑n * (fourier n) ↑x
+info: BourbakiBoxSums/PoissonLibrary.lean:12:0: Real.tsum_eq_tsum_fourier {f : C(ℝ, ℂ)}
+  (h_norm :
+    ∀ (K : TopologicalSpace.Compacts ℝ),
+      Summable fun n => ‖ContinuousMap.restrict (↑K) (f.comp (ContinuousMap.addRight ↑n))‖)
+  (h_sum : Summable fun n => FourierTransform.fourier ⇑f ↑n) (x : ℝ) :
+  ∑' (n : ℤ), f (x + ↑n) = ∑' (n : ℤ), FourierTransform.fourier ⇑f ↑n * (fourier n) ↑x
+info: BourbakiBoxSums/PoissonLibrary.lean:13:0: Real.tsum_eq_tsum_fourier_of_rpow_decay {f : ℝ → ℂ} (hc : Continuous f) {b : ℝ} (hb : 1 < b)
+  (hf : f =O[Filter.cocompact ℝ] fun x => |x| ^ (-b))
+  (hFf : FourierTransform.fourier f =O[Filter.cocompact ℝ] fun x => |x| ^ (-b)) (x : ℝ) :
+  ∑' (n : ℤ), f (x + ↑n) = ∑' (n : ℤ), FourierTransform.fourier f ↑n * (fourier n) ↑x
+⚠ [6734/6795] Ran BourbakiBoxSums.PoissonLibrary:irArts
+warning: BourbakiBoxSums/PoissonLibrary.lean: imports `Mathlib.Analysis.Fourier.PoissonSummation` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [7820/7840] Replayed BourbakiBoxSums.SubexponentialCost
+warning: BourbakiBoxSums/SubexponentialCost.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/SubexponentialCost.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Base` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/SubexponentialCost.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [7821/7840] Ran BourbakiBoxSums.SubexponentialCost:irArts
+warning: BourbakiBoxSums/SubexponentialCost.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/SubexponentialCost.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Base` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/SubexponentialCost.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [7834/7840] Replayed BourbakiBoxSums.TheoremC
+warning: BourbakiBoxSums/TheoremC.lean: imports `Mathlib.Analysis.SpecialFunctions.Sqrt` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TheoremC.lean: imports `Mathlib.Analysis.Complex.Norm` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TheoremC.lean: imports `Mathlib.Algebra.Order.Floor.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TheoremC.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TheoremC.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TheoremC.lean: imports `Mathlib.Tactic.Positivity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TheoremC.lean:112:4: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [mul_comm]
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+⚠ [7835/7840] Ran BourbakiBoxSums.TheoremC:irArts
+warning: BourbakiBoxSums/TheoremC.lean: imports `Mathlib.Analysis.SpecialFunctions.Sqrt` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TheoremC.lean: imports `Mathlib.Analysis.Complex.Norm` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TheoremC.lean: imports `Mathlib.Algebra.Order.Floor.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TheoremC.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TheoremC.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: BourbakiBoxSums/TheoremC.lean: imports `Mathlib.Tactic.Positivity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+ℹ [7836/7840] Replayed BourbakiBoxSums.Audit
+info: BourbakiBoxSums/Audit.lean:27:0: 'BourbakiBoxSums.target_eq_error_add_coarse_add_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:28:0: 'BourbakiBoxSums.Path.product_append' depends on axioms: [propext]
+info: BourbakiBoxSums/Audit.lean:29:0: 'BourbakiBoxSums.Dyadic.toRat_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:30:0: 'BourbakiBoxSums.DyadicComplex.toComplex_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:31:0: 'BourbakiBoxSums.recovered_offset' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:32:0: 'BourbakiBoxSums.recovered_offset_of_paper_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:33:0: 'BourbakiBoxSums.zerothMoment_ne_zero_of_unique_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:34:0: 'BourbakiBoxSums.doubling_prefix_at_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:35:0: 'BourbakiBoxSums.moments_eq_zero_at_earlier_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:36:0: 'BourbakiBoxSums.log_prefix_count_le_clog' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:37:0: 'BourbakiBoxSums.solutions_gap_of_addOrderOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:38:0: 'BourbakiBoxSums.unique_group_solution_on_first_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:39:0: 'BourbakiBoxSums.recovered_group_offset_of_paper_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:40:0: 'BourbakiBoxSums.checkedCandidate_sound' depends on axioms: [propext]
+info: BourbakiBoxSums/Audit.lean:41:0: 'BourbakiBoxSums.recoverFromMoments_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:42:0: 'BourbakiBoxSums.recoverFromMoments_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:43:0: 'BourbakiBoxSums.recoverFromMoments_queries_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:44:0: 'BourbakiBoxSums.recoverDiscreteLog_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:45:0: 'BourbakiBoxSums.recoverDiscreteLog_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:46:0: 'BourbakiBoxSums.recoverDiscreteLog_queries_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:47:0: 'BourbakiBoxSums.KernelData.kernel_eq_zero_of_off_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:48:0: 'BourbakiBoxSums.KernelData.summand_eq_on_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:49:0: 'BourbakiBoxSums.KernelData.kernel_ne_zero_on_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:50:0: 'BourbakiBoxSums.one_add_X_pow_pow_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:51:0: 'BourbakiBoxSums.coeff_add_X_pow_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:52:0: 'BourbakiBoxSums.packedCoeff_unique_low' depends on axioms: [propext, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:53:0: 'BourbakiBoxSums.packedCoeff_unique_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:54:0: 'BourbakiBoxSums.fourier_inversion_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:55:0: 'BourbakiBoxSums.crt_unique_below_power_of_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:56:0: 'BourbakiBoxSums.recovery_total_error_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:57:0: 'BourbakiBoxSums.nearestInteger_eq_of_recovery_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:58:0: 'BourbakiBoxSums.nearestInteger_eq_of_recovery_total_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:59:0: 'BourbakiBoxSums.BoxSumInput.volume_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:60:0: 'BourbakiBoxSums.BoxSumInput.s₀_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:61:0: 'BourbakiBoxSums.QuotientNetData.difference_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:62:0: 'BourbakiBoxSums.existsUnique_nilpotent_eval₂_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:63:0: 'BourbakiBoxSums.existsUnique_truncated_eval₂_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:64:0: 'BourbakiBoxSums.existsUnique_tateScalePath' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:65:0: 'BourbakiBoxSums.truncatedConstantCoeff_coeff_eval₂DiscreteMap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: BourbakiBoxSums/Audit.lean:66:0: 'BourbakiBoxSums.existsUnique_tateAbscissaPath' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:67:0: 'BourbakiBoxSums.existsUnique_tatePointPath' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:68:0: 'BourbakiBoxSums.truncatedConstantCoeff_tateScaledYAt_ne_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: BourbakiBoxSums/Audit.lean:69:0: 'BourbakiBoxSums.tateXInvertedLocal_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:70:0: 'BourbakiBoxSums.tateYInvertedLocal_eq_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:71:0: 'BourbakiBoxSums.tateScaledYInvertedAt_eq_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:72:0: 'BourbakiBoxSums.tateT_eq_one_sub_mul_tateV' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:73:0: 'BourbakiBoxSums.tateGSeries_inversion_of_inverses' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:74:0: 'BourbakiBoxSums.tateGSeries_recovers_two_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:75:0: 'BourbakiBoxSums.powerSeriesClass_sum_eq_productRectangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:76:0: 'BourbakiBoxSums.cubeParameter_sq_isBigO' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:77:0: 'BourbakiBoxSums.div_cubeParameter_isBigO' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:78:0: 'BourbakiBoxSums.cubeParameter_mul_log_isLittleO' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:79:0: 'BourbakiBoxSums.lllLogCost_isBigO' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:80:0: 'BourbakiBoxSums.logb_isBigO_twoThirds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:81:0: 'BourbakiBoxSums.exists_exp_twoThirds_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:82:0: 'BourbakiBoxSums.exists_exp_twoThirds_of_equation17LogBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:83:0: 'BourbakiBoxSums.equation17LogBound_of_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:84:0: 'BourbakiBoxSums.exists_exp_twoThirds_of_rawEquation17Bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:85:0: 'BourbakiBoxSums.manuscriptRadix_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:86:0: 'BourbakiBoxSums.manuscriptRadix_logBound_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:87:0: 'BourbakiBoxSums.radixLogBound_manuscript_hasse' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:88:0: 'BourbakiBoxSums.executableRadix_eq_manuscriptRadix' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:89:0: 'BourbakiBoxSums.executableRadix_tests_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:90:0: 'BourbakiBoxSums.exists_exp_twoThirds_of_rawEquation17Bound_hasse' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: BourbakiBoxSums/Audit.lean:91:0: 'BourbakiBoxSums.signedDigit_add_mul_signedNext' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:92:0: 'BourbakiBoxSums.signedNext_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:93:0: 'BourbakiBoxSums.signedNext_le_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:94:0: 'BourbakiBoxSums.signedExpansion_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:95:0: 'BourbakiBoxSums.signedExpansion_length_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:96:0: 'BourbakiBoxSums.odd_mem_signedExpansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:97:0: 'BourbakiBoxSums.abs_mem_signedExpansion_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:98:0: 'BourbakiBoxSums.value_ordinaryDigits' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:99:0: 'BourbakiBoxSums.exists_mem_initialBoxes_ordinaryDigits' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:100:0: 'BourbakiBoxSums.PointCoordinates.proj_shortRelation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:101:0: 'BourbakiBoxSums.PointCoordinates.proj_inputDirection' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:102:0: 'BourbakiBoxSums.PointCoordinates.directionDelta_eq_shortRelations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: BourbakiBoxSums/Audit.lean:103:0: 'BourbakiBoxSums.PointCoordinates.proj_kernelDirection_signedExpansion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: BourbakiBoxSums/Audit.lean:104:0: 'BourbakiBoxSums.PointCoordinates.abs_shortRelation_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:105:0: 'BourbakiBoxSums.PointCoordinates.abs_inputDirection_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:106:0: 'BourbakiBoxSums.PointCoordinates.abs_kernelDirection_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:107:0: 'BourbakiBoxSums.multiplicationQuotient_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:108:0: 'BourbakiBoxSums.multiplicationQuotient_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:109:0: 'BourbakiBoxSums.multiplicationQuotient_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:110:0: 'BourbakiBoxSums.QuotientNetData.netX_eq_X' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:111:0: 'BourbakiBoxSums.QuotientNetData.netX_difference_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BourbakiBoxSums/Audit.lean:112:0: 'BourbakiBoxSums.ManuscriptKernelInput.summand_eq_zero_of_digit_eq_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: BourbakiBoxSums/Audit.lean:113:0: 'BourbakiBoxSums.ManuscriptKernelInput.withSignedExpansion_length_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: BourbakiBoxSums/Audit.lean:114:0: 'BourbakiBoxSums.ManuscriptKernelInput.withSignedExpansion_digitIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: BourbakiBoxSums/Audit.lean:117:0: 'BourbakiBoxSums.theorem_C' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (7840 jobs).

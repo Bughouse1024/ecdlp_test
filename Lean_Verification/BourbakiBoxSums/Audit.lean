@@ -1,0 +1,117 @@
+import BourbakiBoxSums.Telescoping
+import BourbakiBoxSums.PathMatrices
+import BourbakiBoxSums.PrefixRecovery
+import BourbakiBoxSums.PrefixAlgorithm
+import BourbakiBoxSums.KernelTelescoping
+import BourbakiBoxSums.NetQuotient
+import BourbakiBoxSums.MomentPacking
+import BourbakiBoxSums.FourierInversion
+import BourbakiBoxSums.ExactRecovery
+import BourbakiBoxSums.FormalImplicitTruncated
+import BourbakiBoxSums.TateFormalPath
+import BourbakiBoxSums.TateCoordinatePath
+import BourbakiBoxSums.TateHarmonicSeries
+import BourbakiBoxSums.TateSignRecovery
+import BourbakiBoxSums.ScalarMomentRecovery
+import BourbakiBoxSums.ProductTruncation
+import BourbakiBoxSums.SubexponentialCost
+import BourbakiBoxSums.Equation17
+import BourbakiBoxSums.Radix
+import BourbakiBoxSums.RadixAlgorithm
+import BourbakiBoxSums.SignedExpansion
+import BourbakiBoxSums.ShortRelations
+import BourbakiBoxSums.MultiplicationQuotient
+import BourbakiBoxSums.TheoremC
+
+/- Axiom audit: completed components must not depend on `sorryAx`. -/
+#print axioms BourbakiBoxSums.target_eq_error_add_coarse_add_scales
+#print axioms BourbakiBoxSums.Path.product_append
+#print axioms BourbakiBoxSums.Dyadic.toRat_add
+#print axioms BourbakiBoxSums.DyadicComplex.toComplex_add
+#print axioms BourbakiBoxSums.recovered_offset
+#print axioms BourbakiBoxSums.recovered_offset_of_paper_bounds
+#print axioms BourbakiBoxSums.zerothMoment_ne_zero_of_unique_solution
+#print axioms BourbakiBoxSums.doubling_prefix_at_log
+#print axioms BourbakiBoxSums.moments_eq_zero_at_earlier_prefix
+#print axioms BourbakiBoxSums.log_prefix_count_le_clog
+#print axioms BourbakiBoxSums.solutions_gap_of_addOrderOf
+#print axioms BourbakiBoxSums.unique_group_solution_on_first_prefix
+#print axioms BourbakiBoxSums.recovered_group_offset_of_paper_bounds
+#print axioms BourbakiBoxSums.checkedCandidate_sound
+#print axioms BourbakiBoxSums.recoverFromMoments_sound
+#print axioms BourbakiBoxSums.recoverFromMoments_complete
+#print axioms BourbakiBoxSums.recoverFromMoments_queries_le
+#print axioms BourbakiBoxSums.recoverDiscreteLog_sound
+#print axioms BourbakiBoxSums.recoverDiscreteLog_complete
+#print axioms BourbakiBoxSums.recoverDiscreteLog_queries_le
+#print axioms BourbakiBoxSums.KernelData.kernel_eq_zero_of_off_solution
+#print axioms BourbakiBoxSums.KernelData.summand_eq_on_solution
+#print axioms BourbakiBoxSums.KernelData.kernel_ne_zero_on_solution
+#print axioms BourbakiBoxSums.one_add_X_pow_pow_mod
+#print axioms BourbakiBoxSums.coeff_add_X_pow_mul
+#print axioms BourbakiBoxSums.packedCoeff_unique_low
+#print axioms BourbakiBoxSums.packedCoeff_unique_high
+#print axioms BourbakiBoxSums.fourier_inversion_product
+#print axioms BourbakiBoxSums.crt_unique_below_power_of_two
+#print axioms BourbakiBoxSums.recovery_total_error_lt
+#print axioms BourbakiBoxSums.nearestInteger_eq_of_recovery_error
+#print axioms BourbakiBoxSums.nearestInteger_eq_of_recovery_total_error
+#print axioms BourbakiBoxSums.BoxSumInput.volume_pos
+#print axioms BourbakiBoxSums.BoxSumInput.s₀_pos
+#print axioms BourbakiBoxSums.QuotientNetData.difference_identity
+#print axioms BourbakiBoxSums.existsUnique_nilpotent_eval₂_eq_zero
+#print axioms BourbakiBoxSums.existsUnique_truncated_eval₂_eq_zero
+#print axioms BourbakiBoxSums.existsUnique_tateScalePath
+#print axioms BourbakiBoxSums.truncatedConstantCoeff_coeff_eval₂DiscreteMap
+#print axioms BourbakiBoxSums.existsUnique_tateAbscissaPath
+#print axioms BourbakiBoxSums.existsUnique_tatePointPath
+#print axioms BourbakiBoxSums.truncatedConstantCoeff_tateScaledYAt_ne_zero
+#print axioms BourbakiBoxSums.tateXInvertedLocal_eq
+#print axioms BourbakiBoxSums.tateYInvertedLocal_eq_neg
+#print axioms BourbakiBoxSums.tateScaledYInvertedAt_eq_neg
+#print axioms BourbakiBoxSums.tateT_eq_one_sub_mul_tateV
+#print axioms BourbakiBoxSums.tateGSeries_inversion_of_inverses
+#print axioms BourbakiBoxSums.tateGSeries_recovers_two_ranges
+#print axioms BourbakiBoxSums.powerSeriesClass_sum_eq_productRectangles
+#print axioms BourbakiBoxSums.cubeParameter_sq_isBigO
+#print axioms BourbakiBoxSums.div_cubeParameter_isBigO
+#print axioms BourbakiBoxSums.cubeParameter_mul_log_isLittleO
+#print axioms BourbakiBoxSums.lllLogCost_isBigO
+#print axioms BourbakiBoxSums.logb_isBigO_twoThirds
+#print axioms BourbakiBoxSums.exists_exp_twoThirds_bound
+#print axioms BourbakiBoxSums.exists_exp_twoThirds_of_equation17LogBound
+#print axioms BourbakiBoxSums.equation17LogBound_of_raw
+#print axioms BourbakiBoxSums.exists_exp_twoThirds_of_rawEquation17Bound
+#print axioms BourbakiBoxSums.manuscriptRadix_spec
+#print axioms BourbakiBoxSums.manuscriptRadix_logBound_add
+#print axioms BourbakiBoxSums.radixLogBound_manuscript_hasse
+#print axioms BourbakiBoxSums.executableRadix_eq_manuscriptRadix
+#print axioms BourbakiBoxSums.executableRadix_tests_le
+#print axioms BourbakiBoxSums.exists_exp_twoThirds_of_rawEquation17Bound_hasse
+#print axioms BourbakiBoxSums.signedDigit_add_mul_signedNext
+#print axioms BourbakiBoxSums.signedNext_lt
+#print axioms BourbakiBoxSums.signedNext_le_pow
+#print axioms BourbakiBoxSums.signedExpansion_reconstruct
+#print axioms BourbakiBoxSums.signedExpansion_length_le
+#print axioms BourbakiBoxSums.odd_mem_signedExpansion
+#print axioms BourbakiBoxSums.abs_mem_signedExpansion_lt
+#print axioms BourbakiBoxSums.value_ordinaryDigits
+#print axioms BourbakiBoxSums.exists_mem_initialBoxes_ordinaryDigits
+#print axioms BourbakiBoxSums.PointCoordinates.proj_shortRelation
+#print axioms BourbakiBoxSums.PointCoordinates.proj_inputDirection
+#print axioms BourbakiBoxSums.PointCoordinates.directionDelta_eq_shortRelations
+#print axioms BourbakiBoxSums.PointCoordinates.proj_kernelDirection_signedExpansion
+#print axioms BourbakiBoxSums.PointCoordinates.abs_shortRelation_le
+#print axioms BourbakiBoxSums.PointCoordinates.abs_inputDirection_le
+#print axioms BourbakiBoxSums.PointCoordinates.abs_kernelDirection_le
+#print axioms BourbakiBoxSums.multiplicationQuotient_zero
+#print axioms BourbakiBoxSums.multiplicationQuotient_one
+#print axioms BourbakiBoxSums.multiplicationQuotient_neg
+#print axioms BourbakiBoxSums.QuotientNetData.netX_eq_X
+#print axioms BourbakiBoxSums.QuotientNetData.netX_difference_identity
+#print axioms BourbakiBoxSums.ManuscriptKernelInput.summand_eq_zero_of_digit_eq_zero
+#print axioms BourbakiBoxSums.ManuscriptKernelInput.withSignedExpansion_length_le
+#print axioms BourbakiBoxSums.ManuscriptKernelInput.withSignedExpansion_digitIndex
+
+/- The weak-interface proof of Theorem C must not depend on `sorryAx`. -/
+#print axioms BourbakiBoxSums.theorem_C

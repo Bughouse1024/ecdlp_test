@@ -1,0 +1,2 @@
+Source audit: no proof holes or proof-bypass commands.
+Axiom audit: no audited theorem depends on sorryAx.
